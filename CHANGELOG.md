@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - release.yml now starts on two-part version tags (`4.13`, `v4.13`). `bump-version.sh` accepts an X.Y version where a plugin already uses one, but the trigger only matched X.Y.Z, so Contact Form Clean and Simple's `4.13` tag started no workflow and released nothing, with no error anywhere. The tag/version guard still rejects any tag that isn't the plugin version.
+- The "Build plugin" step in checks.yml and release.yml now has a GitHub token for composer. The step before it deletes composer's saved credentials, so the build's `composer install` ran anonymously, and on a rate-limited runner composer fell back to an SSH clone of `alanef/wp_autoloader`, failing with "Permission denied (publickey)". That failed checks for SWEGTS, FSS and LHF at random, and could have stopped a release halfway.
 
 ### Changed
 
