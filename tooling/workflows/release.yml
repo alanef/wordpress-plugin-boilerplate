@@ -4,8 +4,13 @@ name: Build Release
 on:
   push:
     tags:
+      # Two-part patterns too: bump-version.sh accepts X.Y where a plugin already uses it, and
+      # a tag no pattern matches starts nothing, silently (CSCF 4.13, 27 Nov 2026). '*.*' also
+      # matches X.Y.Z; the tag/version guard below rejects anything that isn't the version.
       - 'v*.*.*'
       - '*.*.*'
+      - 'v*.*'
+      - '*.*'
 
 permissions:
   contents: write
