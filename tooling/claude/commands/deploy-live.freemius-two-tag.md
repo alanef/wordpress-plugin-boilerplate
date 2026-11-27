@@ -18,6 +18,8 @@ GIT_TERMINAL_PROMPT=0 git clone -q git@github.com:__FREE_REPO__.git $F
 
 <!-- include preconditions -->
 
+<!-- include alpha_signoff -->
+
 Also, for this pipeline:
 
 - If `origin/develop` exists it must be at HEAD too (the release is develop fast-forwarded

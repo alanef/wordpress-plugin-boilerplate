@@ -164,6 +164,19 @@ dependency's install script could otherwise read the developer key and release t
 Run locally against any free zip, for example the live one:
 `curl -sLO https://downloads.wordpress.org/plugin/<slug>.latest-stable.zip && scripts/freemius/check-free-build.sh <slug>.latest-stable.zip`.
 
+## Alan's alpha install (every Freemius plugin)
+
+Alan signs no Freemius release until he has installed the alpha himself (Alan, 27 Nov 2026).
+The developer pushes the release candidate to Freemius as `X.Y.Z-alpha.N`, built from the
+commit that will ship (only version strings and the changelog may change after it). For a
+plugin with a free version, the free build check must pass on it. Alan then downloads the
+premium zip and the Freemius-generated free zip from the Freemius dashboard and installs and
+activates each on a clean site. Once he says, in the developer's own window, that both
+installed with no critical error, the developer writes `.sdlc/releases/X.Y.Z/ALPHA_SIGNOFF.md`
+(alpha, commit, zip hashes, free build check run, his words). `/tk-deploy live` checks it
+before tagging (`tooling/claude/commands/_alpha_signoff.md`), and there is no override. A code
+change after the alpha means a new alpha and a new install.
+
 ## Commands (identical in every plugin repository)
 
 ```bash

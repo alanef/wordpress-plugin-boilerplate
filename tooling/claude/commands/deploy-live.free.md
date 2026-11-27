@@ -7,6 +7,9 @@ the GitHub release with `__PLUGIN_DIR__-$V.zip` attached and deploys to what `Ty
 in `__PLUGIN_DIR__/readme.txt` asks for.
 
 <!-- include preconditions -->
+<!-- if freemius -->
+<!-- include alpha_signoff -->
+<!-- endif -->
 
 ## Tag and push
 
