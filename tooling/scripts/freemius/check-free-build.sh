@@ -13,7 +13,8 @@
 # guards the stripper missed, calls to stripped code); and, if the project has one,
 # .freemius-free-denylist (one extended regex per line, # comments) of strings that must never
 # reach the free build, such as premium class names or API endpoints; and a source lint that no
-# free JS imports premium__only code (the compiled bundle would carry it).
+# free JS imports premium__only code (the compiled bundle would carry it); and a source lint
+# for negated premium guards, whose following code Freemius keeps (premium-guard-lint.php).
 # Accepted scan findings live in .freemius-free-scan-ignore, each with its reason.
 # Exits 1 on any failure. Run by freemius-free-check.yml on an alpha, and by release.yml before
 # the free build is pushed to the free repo or wordpress.org.
@@ -92,6 +93,17 @@ if [ -n "$imp" ]; then
 	bad "free JS source imports premium-only code, so the compiled bundle carries it into the free build:"$'\n'"$(echo "$imp" | sed 's/^/     /')"
 else
 	echo "ok   no free JS imports premium-only code"
+fi
+
+# 7. Negated premium guards in the PHP source. For `if ( ! x__premium_only() ) { return; }`
+#    Freemius drops the condition and keeps the code after it, so premium code ships in the free
+#    build with nothing left in the zip to show it (QPP 6.0.7). Allowed only inside a function
+#    that is itself __premium_only. See premium-guard-lint.php.
+neg=$(php "$HERE/premium-guard-lint.php" "$ROOT/$DIR"); rc=$?
+if [ "$rc" = 0 ]; then
+	echo "ok   no negated premium guards in the source"
+else
+	bad "negated premium guards: the code after each ships in the free build. Use a positive premium block or a __premium_only function, and can_use_premium_code() for an upsell:"$'\n'"$(echo "$neg" | sed 's/^/     /')"
 fi
 
 if [ "$fail" = 0 ]; then
