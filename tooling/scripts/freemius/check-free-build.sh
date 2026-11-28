@@ -74,7 +74,8 @@ if [ "$rc" = 0 ]; then echo "ok   code scan"; else bad "code scan (above)"; fi
 if [ -f "$ROOT/.freemius-free-denylist" ]; then
 	while IFS= read -r re; do
 		case "$re" in ''|'#'*) continue ;; esac
-		hits=$(grep -rnE --exclude-dir=freemius --exclude-dir=node_modules -- "$re" "$F" | sed "s|$W/free/||" | head -5)
+		# -o with a little context either side: a minified bundle is one line, so the whole line floods the log.
+		hits=$(grep -rnoE --exclude-dir=freemius --exclude-dir=node_modules -- ".{0,40}($re).{0,40}" "$F" | sed "s|$W/free/||" | head -5)
 		[ -n "$hits" ] && bad "denylisted /$re/ found:"$'\n'"$(echo "$hits" | sed 's/^/     /')"
 	done < "$ROOT/.freemius-free-denylist"
 	echo "ok   denylist checked"
