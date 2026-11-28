@@ -12,7 +12,8 @@
 # no file or folder named like premium code; free-build-scan.php (leaked premium definitions,
 # guards the stripper missed, calls to stripped code); and, if the project has one,
 # .freemius-free-denylist (one extended regex per line, # comments) of strings that must never
-# reach the free build, such as premium class names or API endpoints.
+# reach the free build, such as premium class names or API endpoints; and a source lint that no
+# free JS imports premium__only code (the compiled bundle would carry it).
 # Accepted scan findings live in .freemius-free-scan-ignore, each with its reason.
 # Exits 1 on any failure. Run by freemius-free-check.yml on an alpha, and by release.yml before
 # the free build is pushed to the free repo or wordpress.org.
@@ -76,6 +77,21 @@ if [ -f "$ROOT/.freemius-free-denylist" ]; then
 		[ -n "$hits" ] && bad "denylisted /$re/ found:"$'\n'"$(echo "$hits" | sed 's/^/     /')"
 	done < "$ROOT/.freemius-free-denylist"
 	echo "ok   denylist checked"
+fi
+
+# 6. Compiled JS. Freemius strips premium__only source files but not a bundle built from them, so
+#    a free entry point that imports premium__only code ships it inside build/ (DEE 6.10.1: the
+#    premium block editor filters, gated on plan flags, which is trialware under wp.org guideline 5).
+#    Premium JS needs its own entry point, registered only from __premium_only PHP. Source lint:
+#    fail on any import of a premium__only path from a file that is not itself premium-only.
+imp=$(cd "$ROOT" && grep -rnE --include='*.js' --include='*.jsx' --include='*.ts' --include='*.tsx' \
+	--exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=build --exclude-dir=dist --exclude-dir=zipped \
+	--exclude-dir=freemius --exclude-dir='*premium*only*' \
+	"(import|require)[^;]*['\"][^'\"]*prem[a-z_]*only[^'\"]*['\"]" . | grep -viE '^[^:]*prem[a-z_]*only' | head -10)
+if [ -n "$imp" ]; then
+	bad "free JS source imports premium-only code, so the compiled bundle carries it into the free build:"$'\n'"$(echo "$imp" | sed 's/^/     /')"
+else
+	echo "ok   no free JS imports premium-only code"
 fi
 
 if [ "$fail" = 0 ]; then
