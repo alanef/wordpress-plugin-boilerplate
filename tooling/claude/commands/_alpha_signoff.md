@@ -42,9 +42,12 @@ S=$P/.sdlc/releases/$V/ALPHA_SIGNOFF.md
 A=$(grep -oP '^\*\*Commit:\*\* \K[0-9a-f]{7,40}' $S)
 grep -q '^\*\*Installed by Alan:\*\* .\+' $S
 git -C $P merge-base --is-ancestor $A HEAD
-# Only version strings may differ in plugin code since the alpha. This must print nothing:
+# Only version strings may differ in plugin code since the alpha. A regenerated .pot's
+# source references (#: lines) and POT-Creation-Date are ignored; a msgid change still counts.
+# This must print nothing:
 git -C $P diff -U0 $A HEAD -- __PLUGIN_DIR__/ ':!__PLUGIN_DIR__/changelog.txt' ':!__PLUGIN_DIR__/readme.txt' \
-  | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE "Version:|_VERSION|'version'|\"version\""
+  | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE "Version:|_VERSION|'version'|\"version\"" \
+  | grep -vE '^[+-]#: |^[+-]"POT-Creation-Date: '
 ```
 
 If the file is missing, has no `Installed by Alan` line, its commit isn't an ancestor of HEAD,
