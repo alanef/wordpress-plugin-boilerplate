@@ -445,12 +445,14 @@ def main():
             % ("--release-only" if args.release_only else "pipeline " + v["PIPELINE"]))
         sync_changelog(t, v)
         sync_release(t, v, release_only=True)
-        # checks.yml carries no pipeline logic. A copy that still has the managed mark came
-        # from an earlier full sync, so keep it current; an unmarked one is the plugin's own.
-        ck = P(".github", "workflows", "checks.yml")
-        if os.path.exists(ck) and MANAGED_MARK in read(ck):
-            write(ck, R("workflows/checks.yml"))
-            log("release-only: synced managed .github/workflows/checks.yml")
+        # A workflow that still has the managed mark came from an earlier full sync, so keep
+        # it current (LT's release.yml missed the WP-CLI 2.12.0 pin otherwise, 1 Dec 2026); an
+        # unmarked one is the plugin's own (QPP's two-tag release.yml) and is never touched.
+        for wf in ("checks.yml", "release.yml"):
+            ck = P(".github", "workflows", wf)
+            if os.path.exists(ck) and MANAGED_MARK in read(ck):
+                write(ck, R("workflows/" + wf))
+                log("release-only: synced managed .github/workflows/" + wf)
         log("release-only: skipped " + ", ".join(RELEASE_ONLY_SKIPPED))
         print("Done (release-only).")
         return

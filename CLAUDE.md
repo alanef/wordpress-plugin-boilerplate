@@ -103,7 +103,8 @@ never retries a tag push, and ends with the KB changelog (`update-changelog.sh`,
 
 **Release-only sync.** The `freemius-two-tag` and `own-site` pipelines (or `--release-only`)
 sync only `<plugin>/changelog.txt`, `scripts/release/bump-version.sh`, `check-dependencies.sh`
-and `.claude/commands/deploy-live.md`. Their workflows, composer/test setup and docs differ on
+and `.claude/commands/deploy-live.md`, plus a `checks.yml` or `release.yml` that still carries the managed mark
+(an unmarked workflow is the plugin's own and is never touched). Their workflows, composer/test setup and docs differ on
 purpose (QPP's release.yml deploys to Freemius and syncs the free repo), so nothing else is
 touched. A `run-tests-and-mark.sh` without the `Managed by wordpress-plugin-boilerplate/tooling`
 marker is kept, since those plugins' test gates are their own; if there is none, the generic one
