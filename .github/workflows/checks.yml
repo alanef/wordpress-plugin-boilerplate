@@ -4,9 +4,11 @@ name: Plugin Check
 on:
   push:
     branches:
+      - main
       - develop
   pull_request:
     branches:
+      - main
       - develop
   workflow_call:
 
@@ -42,17 +44,19 @@ jobs:
         with:
           php-version: ${{ steps.php_version.outputs.PHP_VERSION }}
           coverage: none
-          tools: composer, wp-cli
+          tools: composer, wp-cli:2.12.0
 
       - name: Ensure WP-CLI
         # setup-php intermittently reports "Could not setup wp-cli" and carries on, so the
         # build later dies with "wp: command not found". Fetch the phar directly, with
         # retries, whenever setup-php did not provide it.
+        # Pinned to 2.12.0: dist-archive-command v3.1.0 requires wp-cli ^2, and WP-CLI 3.0.0
+        # (1 Dec 2026) makes its install fail. Moving to v3 + dist-archive v3.2.x is its own change.
         run: |
-          if command -v wp > /dev/null; then wp --version; exit 0; fi
-          echo "::warning::setup-php did not install WP-CLI - downloading it directly"
+          if command -v wp > /dev/null && wp --version | grep -q '^WP-CLI 2\.'; then wp --version; exit 0; fi
+          echo "::warning::setup-php did not install WP-CLI 2.12.0 - downloading it directly"
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o /tmp/wp-cli.phar \
-            https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+            https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar
           php /tmp/wp-cli.phar --version
           sudo install -m 0755 /tmp/wp-cli.phar /usr/local/bin/wp
           wp --version
@@ -114,9 +118,22 @@ jobs:
           rm -f "$HOME/.composer/auth.json" \
                 "$HOME/.config/composer/auth.json" \
                 "$HOME/.wp-cli/packages/auth.json" 2>/dev/null || true
-          wp package install wp-cli/dist-archive-command:v3.1.0
+          # wp-cli fetches the package from github.com with a fixed 10 s timeout, which
+          # shared runners sometimes miss (cURL error 28). Retry with a growing delay.
+          for i in 1 2 3 4; do
+            wp package install wp-cli/dist-archive-command:v3.1.0 && exit 0
+            echo "::warning::dist-archive install failed (attempt $i), retrying"
+            sleep $((i * 15))
+          done
+          exit 1
 
       - name: Build plugin
+        env:
+          # The dist-archive step deleted every auth.json, so composer here would run
+          # anonymously. A rate-limited runner then falls back to an SSH clone of vcs
+          # repositories (alanef/wp_autoloader) and fails with "Permission denied
+          # (publickey)". Same http-basic token as the dist-archive step.
+          COMPOSER_AUTH: '{"http-basic":{"github.com":{"username":"x-access-token","password":"${{ github.token }}"}}}'
         run: |
           composer run-script build
           mkdir tmp-build

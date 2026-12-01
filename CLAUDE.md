@@ -190,7 +190,7 @@ composer run build                 # zipped/<plugin-dir>-free.zip via wp dist-ar
 composer run make-pot              # regenerate languages/<text-domain>.pot
 ```
 
-`wp dist-archive` needs `wp package install wp-cli/dist-archive-command:v3.1.0` once locally.
+`wp dist-archive` needs WP-CLI 2.x and `wp package install wp-cli/dist-archive-command:v3.1.0` once locally.
 
 ## CI
 
@@ -232,6 +232,10 @@ Known traps already handled in the templates (do not regress them):
   the persisted auth and passes the token back as http-basic, pinned to v3.1.0.
   Release-only repos (Freemius, own-site) keep their own workflows, so this fix has to be
   ported by hand; an anonymous install (`COMPOSER_AUTH: "{}"`) flakes in CI.
+- WP-CLI is pinned to 2.12.0 (`tools: composer, wp-cli:2.12.0` and the fallback phar), because
+  dist-archive-command v3.1.0 requires `wp-cli ^2` and WP-CLI 3.0.0 (1 Dec 2026) made every
+  install of it fail. Release-only repos port this by hand too. Moving to WP-CLI 3 means
+  dist-archive v3.2.x (`wp-cli ^3.0`, `ext-zip`) and checking the zip contents are unchanged.
 - `softprops/action-gh-release` does not support `path#name`; the zip is copied to its
   versioned name before upload.
 - Plugin Check runs on the *built* zip so `.distignore` mistakes surface in CI.
