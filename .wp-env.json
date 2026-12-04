@@ -24,5 +24,8 @@
         "WP_DEBUG_DISPLAY": false
       }
     }
+  },
+  "lifecycleScripts": {
+    "afterStart": "bin/wp-env-rootless-acl.sh"
   }
 }

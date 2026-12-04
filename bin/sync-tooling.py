@@ -365,7 +365,7 @@ def conditionals(text, v):
 MANAGED_MARK = "Managed by wordpress-plugin-boilerplate/tooling"
 RELEASE_ONLY_PIPELINES = ("freemius-two-tag", "own-site")
 RELEASE_ONLY_SKIPPED = (".github/workflows/*", "run-tests.sh", "phpunit.xml.dist", "tests/", "composer.json",
-                        "package.json", ".wp-env.json", ".gitignore", "<plugin>/.distignore", "phpcs*.xml",
+                        "package.json", ".wp-env.json (except the afterStart ACL hook)", ".gitignore", "<plugin>/.distignore", "phpcs*.xml",
                         "GitHub updater", "CLAUDE.md / README.md blocks")
 
 
@@ -408,6 +408,32 @@ def sync_release(t, v, release_only=False):
     write(P(".claude", "hooks", "second-reader-guard.py"),
           read(os.path.join(TOOLING, "claude", "hooks", "second-reader-guard.py")), 0o755)
     log("review: .claude/agents/second-reader.md + .claude/hooks/second-reader-guard.py")
+
+
+ACL_HOOK = "bin/wp-env-rootless-acl.sh"
+
+
+def sync_wp_env_hook(t, env=None):
+    """Render the rootless-Docker ACL hook and wire it into .wp-env.json as afterStart.
+
+    Applied by full and release-only syncs alike: under rootless Docker (home-server-3) no
+    wp-env site can write wp-content without it, and it is a no-op elsewhere. An existing
+    afterStart is kept and run after the hook. With env given (full sync) the dict is
+    updated in place; otherwise only the lifecycleScripts key of the file is changed."""
+    write(os.path.join(t, ACL_HOOK), read(os.path.join(TOOLING, ACL_HOOK)), 0o755)
+    path = os.path.join(t, ".wp-env.json")
+    own = env is None
+    if own:
+        if not os.path.exists(path):
+            return
+        env = json.load(open(path))
+    ls = env.setdefault("lifecycleScripts", {})
+    cur = ls.get("afterStart", "")
+    if ACL_HOOK not in cur:
+        ls["afterStart"] = ACL_HOOK + (" && " + cur if cur else "")
+        log("wp-env: afterStart runs %s (rootless Docker wp-content ACLs)" % ACL_HOOK)
+    if own:
+        write(path, json.dumps(env, indent=2) + "\n")
 
 
 def replace_block(existing, block, prepend):
@@ -453,6 +479,7 @@ def main():
             if os.path.exists(ck) and MANAGED_MARK in read(ck):
                 write(ck, R("workflows/" + wf))
                 log("release-only: synced managed .github/workflows/" + wf)
+        sync_wp_env_hook(t)
         log("release-only: skipped " + ", ".join(RELEASE_ONLY_SKIPPED))
         print("Done (release-only).")
         return
@@ -562,6 +589,7 @@ def main():
         env["env"] = {k: val for k, val in env["env"].items() if val} or None
         if env["env"] is None:
             del env["env"]
+    sync_wp_env_hook(t, env)
     ordered = {k: env[k] for k in ("phpVersion", "plugins", "port", "testsPort", "config", "mappings", "env") if k in env}
     ordered.update({k: env[k] for k in env if k not in ordered})
     write(P(".wp-env.json"), json.dumps(ordered, indent=2) + "\n")
