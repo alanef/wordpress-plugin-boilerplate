@@ -24,7 +24,8 @@ retry or force; tell the user.
 
 ```bash
 gh run list -R __REPO__ --workflow release.yml --limit 5 --json databaseId,headBranch,status
-gh run watch <id> -R __REPO__ --exit-status     # the run whose headBranch is $TAG
+until [ "$(gh run view <id> -R __REPO__ --json status -q .status)" = completed ]; do sleep 30; done
+gh run view <id> -R __REPO__ --json conclusion,jobs -q '.conclusion, (.jobs[] | "\(.name): \(.conclusion)")'   # the run whose headBranch is $TAG; must be success
 ```
 
 Run the watch in the background and wait for completion. Every job must succeed. On

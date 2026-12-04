@@ -43,7 +43,9 @@ Only when the user reports that HOSTING DevOps has deployed `$V` and it is verif
    (fires release.yml, which records the GitHub release). A failed push is reported, never
    retried or forced.
 2. Watch it: `gh run list -R __REPO__ --workflow release.yml --limit 5`, then
-   `gh run watch <id> -R __REPO__ --exit-status`.
+   poll `gh run view <id> -R __REPO__ --json status,conclusion` until `status` is `completed`;
+   `conclusion` must be `success`. (Not `gh run watch --exit-status`: it reads check-run
+   annotations, which the fine-grained token on home-server-3 cannot, so it reports a false failure.)
 
 <!-- include changelog -->
 

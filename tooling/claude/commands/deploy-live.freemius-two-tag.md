@@ -47,7 +47,8 @@ retry or force; tell the user.
 
 ```bash
 gh run list -R __REPO__ --workflow release.yml --limit 5 --json databaseId,headBranch,status
-gh run watch <id> -R __REPO__ --exit-status     # the run whose headBranch is $TAG
+until [ "$(gh run view <id> -R __REPO__ --json status -q .status)" = completed ]; do sleep 30; done
+gh run view <id> -R __REPO__ --json conclusion,jobs -q '.conclusion, (.jobs[] | "\(.name): \(.conclusion)")'   # the run whose headBranch is $TAG; must be success
 ```
 
 Run the watch in the background and wait for completion. Every job must succeed: quality
@@ -77,7 +78,8 @@ This fires the SVN deploy workflow there. Same rule: a failed push is reported, 
 
 ```bash
 gh run list -R __FREE_REPO__ --limit 5 --json databaseId,headBranch,workflowName,status
-gh run watch <id> -R __FREE_REPO__ --exit-status     # the run whose headBranch is $FTAG
+until [ "$(gh run view <id> -R __FREE_REPO__ --json status -q .status)" = completed ]; do sleep 30; done
+gh run view <id> -R __FREE_REPO__ --json conclusion,jobs -q '.conclusion, (.jobs[] | "\(.name): \(.conclusion)")'   # the run whose headBranch is $FTAG; must be success
 curl -s https://plugins.svn.wordpress.org/__SVN_SLUG__/tags/ | grep -c ">$V/<"   # must be 1
 ```
 
