@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The canonical `.distignore` excludes `.gitattributes`, `.wp-env.json` and `.wp-env.override.json` at any depth. Bundled libraries (free_plugin_lib) carried theirs into plugin zips, where Plugin Check flags hidden files. Checked with dist-archive v3.1.0: a bare name matches nested paths.
 - `bump-version.sh` and the `/tk-deploy live` preconditions refuse a release whose HEAD does not contain the last release tag. Stop User Enumeration's develop branch was still at 1.7.9 after 1.7.10 shipped from main, so 1.8.0 from develop would have dropped 1.7.10's fixes (caught by hand). Eight estate repos had main ahead of develop.
 - `freemius-free-build.js` downloads zips with its own signed request instead of the Freemius SDK, whose callback passes the body as a string. The free zip happened to survive; the premium zip came back as 3.5 MB of corrupt data instead of a valid 1.9 MB zip.
 - The sync's changelog merge no longer duplicates an entry that `changelog.txt` has untyped ("* Foo") and `CHANGELOG.md` has under a type ("* Fixed: Foo"). It keeps one line, the typed form. Developers had to remove the duplicates by hand.

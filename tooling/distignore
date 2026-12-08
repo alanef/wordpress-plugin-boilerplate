@@ -24,3 +24,6 @@ docs
 Thumbs.db
 .idea
 .vscode
+.gitattributes
+.wp-env.json
+.wp-env.override.json
