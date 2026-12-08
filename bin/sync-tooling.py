@@ -156,6 +156,12 @@ def render(text, v):
     compat = [p for p in ALL_PHP if float(p) >= float(v["PHP_MIN"])][::-1]
     scripts = "\n".join('    "compat:%s": "phpcs %s -s --standard=PHPCompatibilityWP --ignore=*/vendor/* --extensions=php --runtime-set testVersion %s",' % (p, v["PLUGIN_DIR"], p) for p in compat)
     calls = "\n".join('      "@compat:%s",' % p for p in compat)
+    # Bundled libraries ship too, but are not in "check": polyfills declare newer-PHP
+    # code behind version guards, so findings here need reading, not failing CI.
+    d = v["PLUGIN_DIR"]
+    scripts += ('\n    "compat:vendor": "d=$(ls -d %s/vendor %s/includes/vendor 2>/dev/null || true); '
+                '[ -z \\"$d\\" ] && echo \\"No bundled vendor directory\\" || phpcs $d -s --standard=PHPCompatibilityWP '
+                '--extensions=php --runtime-set testVersion %s-",' % (d, d, v["PHP_MIN"]))
     text = text.replace("__COMPAT_SCRIPTS__", scripts).replace("__COMPAT_CALLS__", calls)
     # CI runs on the default branch and on develop, because work lands on develop
     # and a check that only fires on the default branch reports nothing until merge.
