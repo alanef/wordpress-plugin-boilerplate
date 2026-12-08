@@ -62,7 +62,7 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci --ignore-scripts --no-audit --no-fund; else npm install --ignore-scripts --no-audit --no-fund; fi
 
-      - name: Upload the prerelease to Freemius (pending) and fetch its free build
+      - name: Upload the prerelease to Freemius (pending) and fetch its free and premium builds
         id: fs
         run: node scripts/freemius/freemius-free-build.js
         env:
@@ -73,6 +73,10 @@ jobs:
           PLUGIN_ZIP_PATH: __PLUGIN_DIR__.zip
           PLUGIN_VERSION: ${{ steps.v.outputs.version }}
           FREE_ZIP_PATH: __PLUGIN_DIR__-free-${{ steps.v.outputs.version }}.zip
+          # The premium zip as Freemius serves it, which Alan installs for the alpha sign-off.
+          # Only its sha256 is kept (in the log): it is never uploaded as an artifact, because a
+          # public repo's artifacts are downloadable by anyone signed in to GitHub.
+          PREMIUM_ZIP_OUT: __PLUGIN_DIR__-premium-from-freemius.zip
 
       # Twice: php -l on the lowest supported PHP catches syntax it lacks, on 8.4 what it removed.
       - uses: shivammathur/setup-php@v2
