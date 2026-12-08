@@ -54,6 +54,14 @@ if [ -f "$P/composer.json" ]; then
 		prod="Could not resolve plugin dependencies, so they were not audited:
 $resolve"; prod_rc=1
 	fi
+	# Freemius builds the free zip itself and can drop Pro-only vendor packages. A package
+	# with "files" autoload is then required unconditionally by composer's autoloader, and
+	# the free build fatals on activation (AS 3.1.2-alpha.1, sabberworm 9). Name them so
+	# the free check's runtime result is read with that in mind.
+	files_pkgs=""
+	if [ "$resolve_rc" = 0 ] && [ -f "$P/composer.lock" ] && grep -rqs --include='*.php' 'fs_dynamic_init(' "$P"; then
+		files_pkgs=$(php -r '$l = json_decode(file_get_contents($argv[1]), true); foreach ($l["packages"] ?? [] as $p) { if (!empty($p["autoload"]["files"])) echo $p["name"], " ", $p["version"], "\n"; }' "$P/composer.lock" 2>/dev/null)
+	fi
 	[ "$made_lock" = 1 ] && rm -f "$P/composer.lock"
 	if [ -n "$held_lock" ]; then mv -f "$held_lock" "$P/composer.lock"; held_lock=""; trap - EXIT; fi
 	prod_result=$( [ "$no_pkgs" = 1 ] && echo "none shipped" || { [ "$prod_rc" = 0 ] && echo clean || echo ADVISORIES; } )
@@ -93,11 +101,17 @@ done
 	echo "| npm (dev env / build) | warn | $npm_rc | $( [ "$npm_rc" = 0 ] && echo clean || echo advisories ) |"
 	echo
 	echo '## plugin composer (no dev)'; echo '```'; echo "$prod"; echo '```'
+	if [ -n "${files_pkgs:-}" ]; then
+		echo '## Freemius: shipped packages with "files" autoload'
+		echo 'If Freemius strips any of these from the free build, composer'"'"'s autoloader requires a missing file and the free plugin fatals on activation. Confirm the free check'"'"'s runtime test passed on this commit.'
+		echo '```'; echo "$files_pkgs"; echo '```'
+	fi
 	echo '## root composer'; echo '```'; echo "$dev"; echo '```'
 	echo '## npm'; echo '```'; echo "$npm_out"; echo '```'
 } > "$OUT/DEPENDENCY_AUDIT.md"
 
 [ "$dev_rc" = 0 ] || echo "WARNING advisories in root (tooling) composer tree, see $OUT/DEPENDENCY_AUDIT.md" >&2
+[ -z "${files_pkgs:-}" ] || echo "WARNING shipped packages with \"files\" autoload (free build fatals if Freemius strips them): $(echo $files_pkgs)" >&2
 [ "$npm_rc" = 0 ] || echo "WARNING advisories in an npm tree (dev/build only), see $OUT/DEPENDENCY_AUDIT.md" >&2
 
 if [ "$prod_rc" != 0 ]; then
