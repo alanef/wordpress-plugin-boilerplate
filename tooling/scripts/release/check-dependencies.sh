@@ -57,10 +57,11 @@ $resolve"; prod_rc=1
 	# Freemius builds the free zip itself and can drop Pro-only vendor packages. A package
 	# with "files" autoload is then required unconditionally by composer's autoloader, and
 	# the free build fatals on activation (AS 3.1.2-alpha.1, sabberworm 9). Name them so
-	# the free check's runtime result is read with that in mind.
+	# the free check's runtime result is read with that in mind. The Freemius SDK itself is
+	# always in the free build, so it is not listed.
 	files_pkgs=""
 	if [ "$resolve_rc" = 0 ] && [ -f "$P/composer.lock" ] && grep -rqs --include='*.php' 'fs_dynamic_init(' "$P"; then
-		files_pkgs=$(php -r '$l = json_decode(file_get_contents($argv[1]), true); foreach ($l["packages"] ?? [] as $p) { if (!empty($p["autoload"]["files"])) echo $p["name"], " ", $p["version"], "\n"; }' "$P/composer.lock" 2>/dev/null)
+		files_pkgs=$(php -r '$l = json_decode(file_get_contents($argv[1]), true); foreach ($l["packages"] ?? [] as $p) { if (!empty($p["autoload"]["files"]) && $p["name"] !== "freemius/wordpress-sdk") echo $p["name"], " ", $p["version"], "\n"; }' "$P/composer.lock" 2>/dev/null)
 	fi
 	[ "$made_lock" = 1 ] && rm -f "$P/composer.lock"
 	if [ -n "$held_lock" ]; then mv -f "$held_lock" "$P/composer.lock"; held_lock=""; trap - EXIT; fi
