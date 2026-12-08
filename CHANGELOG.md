@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `bump-version.sh` and the `/tk-deploy live` preconditions refuse a release whose HEAD does not contain the last release tag. Stop User Enumeration's develop branch was still at 1.7.9 after 1.7.10 shipped from main, so 1.8.0 from develop would have dropped 1.7.10's fixes (caught by hand). Eight estate repos had main ahead of develop.
 - `freemius-free-build.js` downloads zips with its own signed request instead of the Freemius SDK, whose callback passes the body as a string. The free zip happened to survive; the premium zip came back as 3.5 MB of corrupt data instead of a valid 1.9 MB zip.
 - The sync's changelog merge no longer duplicates an entry that `changelog.txt` has untyped ("* Foo") and `CHANGELOG.md` has under a type ("* Fixed: Foo"). It keeps one line, the typed form. Developers had to remove the duplicates by hand.
 - The PHP compatibility checks (`composer check`, the `compat:*` scripts and CI) now catch PHP 8 syntax. PHPCompatibility 9.3.5, from 2019, passed `match`, `?->`, `mixed`, `enum` and readonly classes at testVersion 7.4, so a plugin could ship code that fatals on every PHP 7.4 site with all checks green. The tooling now requires PHPCompatibility 10 (`phpcompatibility-wp ^3.0@alpha`, `php-compatibility ^10.0@alpha`), which flags all five; still on PHPCS 3 and WPCS 3. Expect new, real errors in plugins that already use PHP 8 syntax while declaring 7.4 support.

@@ -44,6 +44,15 @@ else
 	exit 1
 fi
 
+# Every earlier release must be in this one. A release branch that never had the last
+# release merged back (develop still at 1.7.9 after 1.7.10 shipped from main) would
+# otherwise ship without that release's fixes, and nothing else would notice.
+PREV_TAG="$(git -C "$ROOT" tag -l | grep -E '^v?[0-9]+(\.[0-9]+)+$' | awk '{t=$0; sub(/^v/,"",t); print t" "$0}' | sort -V | awk -v v="$V" '$1!=v' | tail -1 | cut -d' ' -f2)"
+if [ -n "$PREV_TAG" ] && ! git -C "$ROOT" merge-base --is-ancestor "$PREV_TAG" HEAD; then
+	echo "The last release, $PREV_TAG, is not in HEAD: its commits would be dropped from $V. Merge it in first (git merge $PREV_TAG, or merge the release branch it was tagged on)." >&2
+	exit 1
+fi
+
 # First match only, flexible whitespace. Q is the version quoted for a perl regex.
 Q="${V//./\\.}"
 set_first() { perl -0pi -e "$1" "$2"; }

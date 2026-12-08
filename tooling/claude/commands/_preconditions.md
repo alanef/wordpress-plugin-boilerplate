@@ -22,6 +22,9 @@ All must hold, otherwise stop:
 
 - On `__BRANCH__` and level with `origin/__BRANCH__`
   (`git -C $P rev-parse HEAD` = `git -C $P rev-parse origin/__BRANCH__`).
+- The last release is in this one: when `$PREV` is set,
+  `git -C $P merge-base --is-ancestor $PREV HEAD` exits 0. Otherwise the release branch never
+  had `$PREV` merged back and this release would ship without its fixes; stop.
 - No tracked changes: `git -C $P status --porcelain --untracked-files=no` is empty.
 - Version agreement everywhere, no prerelease suffix, changelog heading in place:
   `$P/scripts/release/bump-version.sh --check $V` exits 0.
