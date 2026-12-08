@@ -12,7 +12,8 @@
 #
 # Prints one marker row on stdout ("| WordPress version | tests site X; live Y; Tested up to Z |"),
 # for run-tests-and-mark.sh, the plugin's own marker script, or /tk-deploy live. Exits 1 on a
-# mismatch. If api.wordpress.org can't be reached it warns and exits 0: check by hand.
+# mismatch, including the WordPress copy an install-wp-tests.sh suite loads
+# (${WP_CORE_DIR:-/tmp/wordpress}). If api.wordpress.org can't be reached it warns and exits 0: check by hand.
 set -uo pipefail
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -29,10 +30,17 @@ if [ "$READ_ONLY" = 0 ] && npx --no-install wp-env run tests-cli true > /dev/nul
 	SITE=$(npx --no-install wp-env run tests-cli wp core version 2>/dev/null | grep -oE '^[0-9][0-9.]*' | head -1)
 	SITE=${SITE:-unknown}
 fi
+# A suite installed by install-wp-tests.sh (AS) loads its own WordPress copy, not wp-env's.
+SUITE=""
+if [ -f "$ROOT/bin/install-wp-tests.sh" ] || [ -f "$ROOT/tests/bin/install-wp-tests.sh" ]; then
+	SUITE=$(grep -oP "^\\\$wp_version = '\K[0-9.]+" "${WP_CORE_DIR:-/tmp/wordpress}/wp-includes/version.php" 2>/dev/null)
+	SUITE=${SUITE:-missing}
+fi
+row() { echo "| WordPress version | tests site $SITE; live ${LIVE:-UNKNOWN}; Tested up to ${TESTED:-none}${SUITE:+; integration suite $SUITE} |"; }
 
 if [ -z "$LIVE" ]; then
 	echo "WARNING: could not read the live WordPress version from api.wordpress.org; check by hand." >&2
-	echo "| WordPress version | tests site $SITE; live UNKNOWN; Tested up to ${TESTED:-none} |"
+	row
 	exit 0
 fi
 
@@ -45,5 +53,9 @@ if [ "$SITE" != "not checked" ] && [ "$(mm "$SITE")" != "$LIVE" ]; then
 	echo "The wp-env tests site runs WordPress $SITE, but $LIVE is live. Update it: npx wp-env start --update (then wp core update-db in cli and tests-cli if asked), and test again." >&2
 	fail=1
 fi
-echo "| WordPress version | tests site $SITE; live $LIVE; Tested up to ${TESTED:-none} |"
+if [ -n "$SUITE" ] && [ "$READ_ONLY" = 0 ] && [ "$(mm "$SUITE")" != "$LIVE" ]; then
+	echo "The install-wp-tests.sh suite (${WP_CORE_DIR:-/tmp/wordpress}) runs WordPress $SUITE, but $LIVE is live. Reinstall it for $LIVE (bin/install-wp-tests.sh ... $LIVE true) and test again." >&2
+	fail=1
+fi
+row
 exit $fail
