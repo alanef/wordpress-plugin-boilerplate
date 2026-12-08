@@ -29,6 +29,7 @@ LEGACY_SCRIPTS = {"lint", "lint:fix", "phpcs-security", "phpcompat", "test:unit"
                   "phpcs-fix", "plugin:install", "plugin:update", "plugin:dump", "compat:5.6", "post-update-cmd",
                   "make-pot", "build", "phpcs", "check", "test", "plugin-update"}
 CANON_DEV = {"squizlabs/php_codesniffer", "wp-coding-standards/wpcs", "phpcompatibility/phpcompatibility-wp",
+             "phpcompatibility/php-compatibility", "phpcompatibility/phpcompatibility-paragonie",
              "phpunit/phpunit", "yoast/phpunit-polyfills", "dealerdirect/phpcodesniffer-composer-installer", "php"}
 GITIGNORE_DROP = {"package-lock.json", "/package-lock.json", "composer.lock", "/composer.lock", "yarn.lock"}
 

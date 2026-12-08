@@ -12,7 +12,7 @@
 #   readme.txt Stable tag                 }
 #   package.json version                    root and plugin dir, where the file has a "version" key
 #   package-lock.json beside it             top-level "version" and packages[""].version
-#   languages/__TEXT_DOMAIN__.pot           Project-Id-Version, when the .pot carries a version
+#   languages/__TEXT_DOMAIN__.pot           regenerated with wp i18n make-pot, then Project-Id-Version
 #   changelog.txt                           "= Unreleased =" becomes "= X.Y.Z =", or the top
 #                                           heading must already be X.Y.Z
 set -euo pipefail
@@ -54,6 +54,12 @@ has_version() { [ -f "$1" ] && grep -qE '"version"[[:space:]]*:' "$1"; }
 LOCK_ROOT='("packages"\s*:\s*\{\s*""\s*:\s*\{[^{}]*?"version"\s*:\s*")'
 lock_root_version() { perl -0ne "print \$2 if /$LOCK_ROOT([^\"]*)\"/" "$1"; }
 
+# Refuse before changing anything if the .pot can't be regenerated.
+if [ "$CHECK" = 0 ] && [ -n "$POT" ] && ! command -v wp >/dev/null 2>&1 && [ "${SKIP_POT:-0}" != 1 ]; then
+	echo "wp-cli not found, so ${POT#"$ROOT"/} cannot be regenerated. Install wp-cli, or set SKIP_POT=1 to release the committed .pot as it is." >&2
+	exit 1
+fi
+
 if [ "$CHECK" = 0 ]; then
 	set_first "s/^([ \t]*\*?[ \t]*Version:[ \t]*)\S+/\${1}$V/m" "$MAIN"
 	if [ -n "$CONST" ]; then
@@ -69,6 +75,14 @@ if [ "$CHECK" = 0 ]; then
 		set_first "s/$LOCK_ROOT[^\"]*\"/\${1}$V\"/" "$lock"
 	done
 	if [ -n "$POT" ]; then
+		# Regenerate the .pot from the source, after the header bump so it carries X.Y.Z.
+		# Nothing else rebuilds it: release.yml ships whatever .pot is committed, and a
+		# plugin once shipped one months older than its strings.
+		if command -v wp >/dev/null 2>&1; then
+			wp i18n make-pot "$P" "$POT" --domain="__TEXT_DOMAIN__" --skip-audit \
+				--exclude="vendor,includes/vendor,node_modules" >/dev/null
+			echo "Regenerated ${POT#"$ROOT"/}"
+		fi
 		set_first "s/(\"Project-Id-Version: [^\"\\\\]*? )[0-9][0-9A-Za-z.+-]*(\\\\n\")/\${1}$V\${2}/" "$POT"
 	fi
 	if [ -f "$CHANGELOG" ]; then
