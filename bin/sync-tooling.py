@@ -284,6 +284,14 @@ def md_entries(text):
     return [(h, items) for h, items in out if items]
 
 
+CL_TYPE = re.compile(r"^\*[ \t]*(Added|Changed|Deprecated|Removed|Fixed|Security|Improved|Updated|Tweak|Tweaked)[ \t]*:[ \t]*", re.I)
+
+
+def cl_norm(line):
+    """A changelog bullet without its type prefix, for spotting the same entry told twice."""
+    return CL_TYPE.sub("* ", line.strip())
+
+
 def version_key(head):
     nums = re.findall(r"\d+", head.split()[0]) if head else []
     return tuple(int(n) for n in nums[:4]) if nums else (10 ** 9,)   # Unreleased sorts above everything
@@ -323,8 +331,16 @@ def sync_changelog(t, v, boilerplate=False):
                 if any(l.strip() and l.strip() != "* Baseline." for l in existing[1]):
                     continue
                 existing[1] = []
-            have = {l.strip() for l in existing[1]}
-            new = [i for i in items if i.strip() not in have]
+            # Same entry with and without a type prefix ("* Foo" vs "* Fixed: Foo") is one entry:
+            # keep one, the typed form.
+            have = {cl_norm(l): n for n, l in enumerate(existing[1]) if l.strip()}
+            new = []
+            for i in items:
+                n = have.get(cl_norm(i))
+                if n is None:
+                    new.append(i)
+                elif cl_norm(existing[1][n]) == existing[1][n].strip() and cl_norm(i) != i.strip():
+                    existing[1][n] = i
             if new:
                 body = existing[1]
                 while body and not body[-1].strip():
