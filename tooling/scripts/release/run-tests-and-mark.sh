@@ -95,25 +95,10 @@ else
 	rows+=("| Plugin Check | not run locally (no plugin-check script); CI runs it on the built zip |")
 fi
 
-# Test on the WordPress customers run (Alan, 8 Dec 2026: "Test to WP 7.2 as that is live").
-# wp-env with no "core" pin keeps whatever was current when it was first started, so an old
-# install passes quietly. Compare against the live release; readme "Tested up to" must match.
-LIVE_WP=$(curl -fsS --max-time 15 https://api.wordpress.org/core/version-check/1.7/ 2>/dev/null | grep -oE '"current":"[0-9.]+"' | head -1 | grep -oE '[0-9]+\.[0-9]+' | head -1 || true)
-mm() { grep -oE '^[0-9]+\.[0-9]+' <<< "$1"; }
-TESTED_UP_TO=$(grep -m1 -oiP '^Tested up to:\s*\K[0-9.]+' "$ROOT/$PLUGIN_DIR/readme.txt" || true)
-if [ -z "$LIVE_WP" ]; then
-	rows+=("| WordPress version | WARN: could not read the live version from api.wordpress.org; check by hand |")
-elif [ "$(mm "$TESTED_UP_TO")" != "$LIVE_WP" ]; then
-	echo "readme.txt says Tested up to: ${TESTED_UP_TO:-none}, but WordPress $LIVE_WP is live. Set it to $LIVE_WP and test on it." >&2
-	ok=1
-fi
+# Tested on the live WordPress, readme "Tested up to" included (check-wp-version.sh).
+if [ "$WP_ENV_UP" = 1 ]; then wpv_args=(); else wpv_args=(--readme-only); fi
+if wp_row=$("$ROOT/scripts/release/check-wp-version.sh" ${wpv_args[@]+"${wpv_args[@]}"}); then rows+=("$wp_row"); else rows+=("$wp_row"); ok=1; fi
 if [ "$WP_ENV_UP" = 1 ]; then
-	TEST_WP=$(npx --no-install wp-env run tests-cli wp core version 2>/dev/null | grep -oE '^[0-9][0-9.]*' | head -1 || true)
-	if [ -n "$LIVE_WP" ] && [ "$(mm "$TEST_WP")" != "$LIVE_WP" ]; then
-		echo "The wp-env tests site runs WordPress ${TEST_WP:-unknown}, but $LIVE_WP is live. Update it: npx wp-env start --update (then wp core update-db if asked), and run this again." >&2
-		ok=1
-	fi
-	rows+=("| WordPress version | tests site ${TEST_WP:-unknown}; live ${LIVE_WP:-unknown}; Tested up to ${TESTED_UP_TO:-none} |")
 	gate "PHPUnit (npm test)" npm test || ok=1
 else
 	rows+=("| PHPUnit (npm test) | SKIPPED: wp-env not running (--no-wp-env); CI tests job is the gate |")

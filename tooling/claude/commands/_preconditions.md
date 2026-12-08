@@ -31,6 +31,11 @@ All must hold, otherwise stop:
 - Tag absent locally and on origin, in either style (release.yml fires on both):
   `git -C $P tag -l "$V" "v$V"` and
   `GIT_TERMINAL_PROMPT=0 git -C $P ls-remote --tags origin "refs/tags/$V" "refs/tags/v$V"` are empty.
+- Tested on the live WordPress (Alan, 8 Dec 2026): `$P/scripts/release/check-wp-version.sh --readme-only`
+  exits 0 (readme `Tested up to` = the live major.minor), and `TESTS_PASSED.md` has a
+  `| WordPress version | tests site X; live X; ...` row whose tests site is the live version
+  (or `not checked` when PHPUnit was SKIPPED: CI's fresh wp-env installs the live release).
+  A plugin with its own marker script must add that row by calling `check-wp-version.sh`.
 - `$P/.sdlc/releases/$V/RELEASE_NOTES.md` exists (from `/tk-release $V`).
 - `$P/.sdlc/releases/$V/TESTS_PASSED.md` exists, and its commit
   `C=$(grep -oP '^\*\*Commit:\*\* \K[0-9a-f]+' $P/.sdlc/releases/$V/TESTS_PASSED.md)`
