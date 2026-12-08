@@ -62,6 +62,7 @@ EOF
 echo "Starting a clean WordPress with only the free build ($URL)"
 start_log=$(cd "$W" && npx --yes @wordpress/env@10 start 2>&1 </dev/null) || { echo "FAIL wp-env did not start:"; echo "$start_log" | tail -5; exit 1; }
 
+echo "info WordPress $(cli wp core version | tr -d '\r'), PHP $(cli php -r 'echo PHP_VERSION;' | tr -d '\r')"
 act=$(cli wp plugin activate "$DIR" 2>&1)
 if echo "$act" | grep -q "^Success"; then
 	extra=$(echo "$act" | grep -v -e '^Success' -e "^Plugin '$DIR' activated" -e '^ℹ' -e '^✔' -e '^$')
