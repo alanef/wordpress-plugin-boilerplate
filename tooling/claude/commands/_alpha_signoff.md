@@ -16,11 +16,15 @@ Before asking Alan for the release go, the developer:
 2. For a plugin with a free version, makes sure the free build check
    (`scripts/freemius/check-free-build.sh`, the freemius-free-check workflow) PASSES on that
    alpha's Freemius free zip.
-3. Asks Alan, in their own window, to download the free and premium zips of that alpha from
+3. Has `/tk-verify` and `/tk-security` evidence on file for **every** issue in the release,
+   and the surface gate passed on that alpha. Alan's install is the last check, never a
+   substitute for review: AS 3.1.2-alpha.4 was put to him with two issues unreviewed, and the
+   review then found a regression that meant alpha.5 (9 Dec 2026).
+4. Asks Alan, in their own window, to download the free and premium zips of that alpha from
    the Freemius dashboard, install each on a clean site, activate it, and open the plugin's
    admin pages and a front-end page that uses it. Name the alpha version and give the
    sha256 of the zips Freemius serves.
-4. Only once Alan has said **in that window** that both installed with no critical error,
+5. Only once Alan has said **in that window** that both installed with no critical error,
    writes `$P/.sdlc/releases/$V/ALPHA_SIGNOFF.md`:
 
    ```
