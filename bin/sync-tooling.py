@@ -431,6 +431,9 @@ def sync_release(t, v, release_only=False):
     write(P(".claude", "hooks", "second-reader-guard.py"),
           read(os.path.join(TOOLING, "claude", "hooks", "second-reader-guard.py")), 0o755)
     log("review: .claude/agents/second-reader.md + .claude/hooks/second-reader-guard.py")
+    # /security-hardening: whole-plugin review for researcher-reportable weaknesses.
+    write(P(".claude", "commands", "security-hardening.md"), render(cmd("security-hardening.md"), v))
+    log("review: .claude/commands/security-hardening.md")
 
 
 ACL_HOOK = "bin/wp-env-rootless-acl.sh"

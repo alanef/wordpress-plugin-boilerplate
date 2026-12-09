@@ -25,6 +25,7 @@ plugin**. Each plugin repository's `CLAUDE.md` links here. Two rules follow from
 ├── phpcs.xml / phpcs_sec.xml          # WordPress-Extra (local) / security sniffs (CI)
 ├── scripts/release/*.sh               # /tk-release hooks: bump-version, check-dependencies, run-tests-and-mark
 ├── .claude/commands/deploy-live.md    # /tk-deploy live for this plugin's release pipeline
+├── .claude/commands/security-hardening.md  # /security-hardening: whole-plugin review for researcher-reportable weaknesses
 ├── .claude/agents/second-reader.md    # read-only adversarial review before release (consent, payment, credentials, deletion)
 ├── .claude/hooks/second-reader-guard.py  # limits second-reader's Bash to read-only git
 ├── .sdlc/releases/X.Y.Z/              # release evidence (notes, TESTS_PASSED, DEPENDENCY_AUDIT)
@@ -54,6 +55,7 @@ plugin**. Each plugin repository's `CLAUDE.md` links here. Two rules follow from
 | `<plugin>/changelog.txt` | generated / merged | created if missing (from readme.txt `== Changelog ==` version entries, else a `* Baseline.` entry); a root `CHANGELOG.md` is merged in (`## [x.y.z]` -> `= x.y.z =`, `### Fixed` + `- item` -> `* Fixed: item`, Unreleased kept, baseline placeholders dropped) and deleted. Idempotent |
 | `scripts/release/{bump-version,check-dependencies,check-wp-version,wp-env-php74,run-tests-and-mark}.sh` | `tooling/scripts/release/` | overwritten, executable (release-only too, except an unmanaged `run-tests-and-mark.sh`, which is kept: it must call `check-wp-version.sh` itself) |
 | `.claude/commands/deploy-live.md` | `tooling/claude/commands/deploy-live.<pipeline>.md` | overwritten; template chosen from the pipeline (below) |
+| `.claude/commands/security-hardening.md` | `tooling/claude/commands/security-hardening.md` | overwritten (release-only too). `/security-hardening`: maps every entry point, checks 15 weakness classes, proves and fixes by pattern, detail kept private |
 | `.claude/agents/second-reader.md`, `.claude/hooks/second-reader-guard.py` | `tooling/claude/agents/`, `tooling/claude/hooks/` | overwritten (release-only too). Read-only adversarial review subagent; the guard limits its Bash to read-only git |
 | `<plugin>/includes/class-github-updater.php`, `tests/test-github-updater.php`, `Update URI:` header, guarded `require` block at the end of the main file | `tooling/github-updater.php`, `tooling/tests/` | GitHub-only plugins (no `Type:` in readme.txt): overwritten, header set from the git remote. Any `Type:`: all removed |
 
