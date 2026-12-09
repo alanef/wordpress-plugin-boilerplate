@@ -394,7 +394,7 @@ RELEASE_ONLY_SKIPPED = (".github/workflows/*", "run-tests.sh", "phpunit.xml.dist
 
 def sync_release(t, v, release_only=False):
     P = lambda *a: os.path.join(t, *a)
-    for f in ("bump-version.sh", "check-dependencies.sh", "check-wp-version.sh", "run-tests-and-mark.sh"):
+    for f in ("bump-version.sh", "check-dependencies.sh", "check-wp-version.sh", "wp-env-php74.sh", "run-tests-and-mark.sh"):
         dest = P("scripts", "release", f)
         if f == "run-tests-and-mark.sh" and release_only:
             # These pipelines keep their own test setup, so their test gates are their own too
