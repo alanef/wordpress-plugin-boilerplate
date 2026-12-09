@@ -56,7 +56,7 @@ $resolve"; prod_rc=1
 	fi
 	# Freemius builds the free zip itself and can drop Pro-only vendor packages. A package
 	# with "files" autoload is then required unconditionally by composer's autoloader, and
-	# the free build fatals on activation (AS 3.1.2-alpha.1, sabberworm 9). Name them so
+	# the free build fatals on activation. Name them so
 	# the free check's runtime result is read with that in mind. The Freemius SDK itself is
 	# always in the free build, so it is not listed.
 	files_pkgs=""

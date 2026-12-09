@@ -3,10 +3,9 @@
 
 Alan's rule (27 Nov 2026): **he signs no Freemius release until he has downloaded the
 alpha from Freemius and installed it himself**: the premium zip and, for a plugin with a free
-version, the free zip that Freemius generates. Premium code that was wrongly left in or
-taken out of the free build, or code that was assumed to work, has given customers fatal
-errors before. Tests on our source don't catch this, because customers get Freemius's
-builds.
+version, the free zip that Freemius generates. Premium code wrongly left in or taken
+out of the free build can fatal on a real site, and tests on our source don't catch this,
+because customers get Freemius's builds.
 
 Before asking Alan for the release go, the developer:
 
