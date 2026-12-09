@@ -98,7 +98,11 @@ Always end with these, explicitly:
 
 1. **Confirm the release on wordpress.org.** Release confirmation holds `$V` until a
    committer approves it from the confirmation email or the plugin's release confirmation
-   page. Until then the directory still serves `$PREV`.
+   page. Until then the directory still serves `$PREV`. After the confirmation, wordpress.org
+   holds the release for about 6 hours while it scans for supply-chain attacks: the info API
+   and download show `$V` at once, but sites are not offered the update until the hold ends.
+   Tell the user "live to free sites about 6 hours after your confirm". A lag under about 8
+   hours is not a fault: don't report it as one or contact wordpress.org about it.
 2. **Release in Freemius.** release.yml deploys as beta, so `$V` is beta in the Freemius
    dashboard (plugin __FREEMIUS_ID__) until promoted to released. Paying customers do not
    get the update before that.

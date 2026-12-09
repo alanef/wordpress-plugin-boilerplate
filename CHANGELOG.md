@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The wordpress.org `/tk-deploy live` commands (single-tag and two-tag) say that wordpress.org holds a confirmed release for about 6 hours for a supply-chain scan before sites are offered the update. The final report gives that estimate instead of treating a lag under about 8 hours as a fault.
 - Alan's alpha install comes after `/tk-verify` and `/tk-security` evidence for every issue in the release, never instead of it (`_alpha_signoff.md`). AS 3.1.2-alpha.4 was offered to him with two issues unreviewed, and the review found a regression.
 - Each plugin now has exactly one changelog, `<plugin-dir>/changelog.txt` in wp.org style with typed bullets under `= Unreleased =`. It ships in the zip and is what the KB publisher reads. The sync no longer creates a root `CHANGELOG.md`: it creates `changelog.txt` if missing (from the readme's changelog entries, or a baseline), merges any real entries from an existing root `CHANGELOG.md` into it, and deletes that file. Two changelogs had started to diverge, and the root one never reached users.
 - `check-dependencies.sh` audits a committed plugin `composer.lock` as it stands, but sets an untracked local one aside and resolves fresh as CI does, then restores it. A stale local lock (Quick PayPal Payments keeps one, gitignored) was being audited instead of what the release actually ships.
