@@ -301,7 +301,10 @@ the host user can't open it. The afterStart hook pre-creates `debug.log`
 as the host user, or makes a container-owned one group-writable from inside the container, so it
 doesn't recur. To recover a site already stuck: `docker start` its stopped `tests-wordpress` (or
 `wordpress`) container, `docker exec -u $(id -u) <container> chmod 664
-/var/www/html/wp-content/debug.log`, then `npx wp-env start`. Don't sudo-delete it.
+/var/www/html/wp-content/debug.log`, then `npx wp-env start`. If the containers were removed,
+use a throwaway one on any cached image instead: `docker run --rm -u 0 -v
+<install-path>/tests-WordPress/wp-content:/w wordpress:php7.4 chmod 664 /w/debug.log` (root in a
+rootless container owns the subuid range, so it can). Don't sudo-delete it.
 
 **First `wp-env start` after a sync fails with EACCES.** Docker creates the newly mapped paths
 (`phpunit.xml.dist`, `tests`, `vendor`, `.htaccess`) as empty root-owned stubs in
