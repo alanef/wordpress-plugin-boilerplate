@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `wp-env start` no longer fails with EACCES on `wp-content/debug.log` under rootless Docker after a restart. PHP creates the file as the container's uid with mode 644, which resets the ACL mask so the host user's ACL stops applying. The afterStart hook now pre-creates `debug.log` as the host user, or makes a container-owned one group-writable from inside the container. CLAUDE.md gives the recovery for a site already stuck.
 - The canonical `.distignore` excludes `.gitattributes`, `.wp-env.json` and `.wp-env.override.json` at any depth. Bundled libraries (free_plugin_lib) carried theirs into plugin zips, where Plugin Check flags hidden files. Checked with dist-archive v3.1.0: a bare name matches nested paths.
 - `bump-version.sh` and the `/tk-deploy live` preconditions refuse a release whose HEAD does not contain the last release tag. Stop User Enumeration's develop branch was still at 1.7.9 after 1.7.10 shipped from main, so 1.8.0 from develop would have dropped 1.7.10's fixes (caught by hand). Eight estate repos had main ahead of develop.
 - `freemius-free-build.js` downloads zips with its own signed request instead of the Freemius SDK, whose callback passes the body as a string. The free zip happened to survive; the premium zip came back as 3.5 MB of corrupt data instead of a valid 1.9 MB zip.

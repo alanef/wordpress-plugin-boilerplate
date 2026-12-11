@@ -295,6 +295,14 @@ Recover by pinning core in the gitignored `.wp-env.override.json` to the tag the
 checks out its own HEAD and the site comes up on the updated version unchanged. Update WordPress
 with `npx wp-env start --update` instead, as `check-wp-version.sh` says.
 
+**`wp-env start` fails with EACCES on `wp-content/debug.log` (rootless Docker, often after a
+reboot).** PHP created `debug.log` as the container uid with mode 644, which drops the ACL mask, so
+the host user can't open it. The afterStart hook pre-creates `debug.log`
+as the host user, or makes a container-owned one group-writable from inside the container, so it
+doesn't recur. To recover a site already stuck: `docker start` its stopped `tests-wordpress` (or
+`wordpress`) container, `docker exec -u $(id -u) <container> chmod 664
+/var/www/html/wp-content/debug.log`, then `npx wp-env start`. Don't sudo-delete it.
+
 **First `wp-env start` after a sync fails with EACCES.** Docker creates the newly mapped paths
 (`phpunit.xml.dist`, `tests`, `vendor`, `.htaccess`) as empty root-owned stubs in
 `~/wp-env/<hash>/WordPress` and `tests-WordPress`, then can't write to them. Delete those stubs
