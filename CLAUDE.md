@@ -82,7 +82,9 @@ explicitly accepts a stale page, and the final report then says `CHANGELOG PAGE 
 Stable tag, package.json (root and plugin dir, where it has a version) and the
 `package-lock.json` beside it (top level and `packages[""]`), `.pot` Project-Id-Version and renames
 `= Unreleased =` in changelog.txt, then reads every one back and fails on a mismatch (refuses
-`-` prerelease versions; X.Y only where the plugin already uses it); `check-dependencies.sh`
+`-` prerelease versions; X.Y only where the plugin already uses it). In a Freemius plugin, run
+`bump-version.sh --pot` and commit it before each alpha: the release refuses a `.pot` that is
+missing strings, because plugin code can't change after the alpha sign-off. `check-dependencies.sh`
 resolves the plugin's composer deps fresh (a committed lock is audited as-is; an untracked
 local one is set aside, since it may be stale) and blocks on any advisory, warning only for root
 composer and npm; `run-tests-and-mark.sh` runs checks.yml's gates locally (PHPUnit needs

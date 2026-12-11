@@ -11,14 +11,15 @@ Before asking Alan for the release go, the developer:
 
 1. Builds the release candidate as `X.Y.Z-alpha.N` from the commit that will ship (only
    the version strings and changelog may change after it), and pushes it to Freemius
-   through CI. It lands as **pending or beta**, so no customer gets it.
+   through CI. It lands as **pending or beta**, so no customer gets it. First run
+   `scripts/release/bump-version.sh --pot` and commit the result, so the alpha carries every
+   translatable string: the `.pot` is plugin code and can't gain strings after the sign-off.
 2. For a plugin with a free version, makes sure the free build check
    (`scripts/freemius/check-free-build.sh`, the freemius-free-check workflow) PASSES on that
    alpha's Freemius free zip.
 3. Has `/tk-verify` and `/tk-security` evidence on file for **every** issue in the release,
    and the surface gate passed on that alpha. Alan's install is the last check, never a
-   substitute for review: AS 3.1.2-alpha.4 was put to him with two issues unreviewed, and the
-   review then found a regression that meant alpha.5 (9 Dec 2026).
+   substitute for review: anything a late review finds means another alpha and another install.
 4. Asks Alan, in their own window, to download the free and premium zips of that alpha from
    the Freemius dashboard, install each on a clean site, activate it, and open the plugin's
    admin pages and a front-end page that uses it. Name the alpha version and give the

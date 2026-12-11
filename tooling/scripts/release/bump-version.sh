@@ -6,19 +6,24 @@
 #
 #   scripts/release/bump-version.sh X.Y.Z           set, then read back
 #   scripts/release/bump-version.sh --check X.Y.Z   read back only (used by /tk-deploy live)
+#   scripts/release/bump-version.sh --pot           regenerate the .pot only, versions untouched.
+#                                                   Freemius plugins: run and commit it before each alpha
 #
 #   plugin header Version:                } CI fails the build if these differ,
 #   version constant ($CONST, if any)     } and release.yml if the tag differs
 #   readme.txt Stable tag                 }
 #   package.json version                    root and plugin dir, where the file has a "version" key
 #   package-lock.json beside it             top-level "version" and packages[""].version
-#   languages/__TEXT_DOMAIN__.pot           regenerated with wp i18n make-pot, then Project-Id-Version
+#   languages/__TEXT_DOMAIN__.pot           regenerated with wp i18n make-pot, then Project-Id-Version.
+#                                           A Freemius plugin ships the code its alpha was signed off
+#                                           on, so there a .pot missing strings is refused instead
 #   changelog.txt                           "= Unreleased =" becomes "= X.Y.Z =", or the top
 #                                           heading must already be X.Y.Z
 set -euo pipefail
 
 CHECK=0
-if [ "${1:-}" = "--check" ]; then CHECK=1; shift; fi
+POT_ONLY=0
+if [ "${1:-}" = "--check" ]; then CHECK=1; shift; elif [ "${1:-}" = "--pot" ]; then POT_ONLY=1; shift; fi
 V="${1:-}"
 
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -28,6 +33,18 @@ README="$P/readme.txt"
 CHANGELOG="$P/changelog.txt"
 CONST="__VERSION_CONSTANT__"
 POT="$(find "$P" -maxdepth 3 -name '__TEXT_DOMAIN__.pot' -not -path '*/vendor/*' | head -1)"
+
+make_pot() {
+	wp i18n make-pot "$P" "$1" --domain="__TEXT_DOMAIN__" --skip-audit \
+		--exclude="vendor,includes/vendor,node_modules" >/dev/null
+}
+if [ "$POT_ONLY" = 1 ]; then
+	[ -n "$POT" ] || { echo "No __TEXT_DOMAIN__.pot in __PLUGIN_DIR__: nothing to regenerate."; exit 0; }
+	command -v wp >/dev/null 2>&1 || { echo "wp-cli not found, so ${POT#"$ROOT"/} cannot be regenerated." >&2; exit 1; }
+	make_pot "$POT"
+	echo "Regenerated ${POT#"$ROOT"/}. Commit it before building the alpha."
+	exit 0
+fi
 
 # A release is X.Y.Z. X.Y is accepted only where this plugin already uses two-part
 # versions (a changelog heading or a tag), so a typo cannot slip through as "1.4".
@@ -69,6 +86,21 @@ if [ "$CHECK" = 0 ] && [ -n "$POT" ] && ! command -v wp >/dev/null 2>&1 && [ "${
 	exit 1
 fi
 
+# A Freemius release may differ from its signed-off alpha only in version strings, so new
+# strings can't be added to the .pot here. Compare as the alpha sign-off gate does (_alpha_signoff.md).
+if [ "$CHECK" = 0 ] && [ -n "$POT" ] && [ "${SKIP_POT:-0}" != 1 ] && grep -rqF --include='*.php' 'fs_dynamic_init(' "$P"; then
+	pot_tmp="$(mktemp -d)"
+	trap 'rm -rf "$pot_tmp"' EXIT
+	make_pot "$pot_tmp/new.pot"
+	pot_body() { grep -vE '^#: |^"(POT-Creation-Date|Project-Id-Version): ' "$1" || true; }
+	if ! diff -U0 <(pot_body "$POT") <(pot_body "$pot_tmp/new.pot") > "$pot_tmp/diff"; then
+		echo "${POT#"$ROOT"/} is out of date with the source:" >&2
+		grep -E '^[+-]' "$pot_tmp/diff" | grep -vE '^(\+\+\+|---) |^[+-]$' | head -20 >&2 || true
+		echo "Regenerating it now would change plugin code after the alpha sign-off. Nothing has been changed. Either run '$0 --pot', commit, and build a new alpha, or set SKIP_POT=1 to release the alpha's .pot with only its version line changed (translators miss the strings above until the next release)." >&2
+		exit 1
+	fi
+fi
+
 if [ "$CHECK" = 0 ]; then
 	set_first "s/^([ \t]*\*?[ \t]*Version:[ \t]*)\S+/\${1}$V/m" "$MAIN"
 	if [ -n "$CONST" ]; then
@@ -87,9 +119,8 @@ if [ "$CHECK" = 0 ]; then
 		# Regenerate the .pot from the source, after the header bump so it carries X.Y.Z.
 		# Nothing else rebuilds it: release.yml ships whatever .pot is committed, and a
 		# plugin once shipped one months older than its strings.
-		if command -v wp >/dev/null 2>&1; then
-			wp i18n make-pot "$P" "$POT" --domain="__TEXT_DOMAIN__" --skip-audit \
-				--exclude="vendor,includes/vendor,node_modules" >/dev/null
+		if [ "${SKIP_POT:-0}" != 1 ]; then
+			make_pot "$POT"
 			echo "Regenerated ${POT#"$ROOT"/}"
 		fi
 		set_first "s/(\"Project-Id-Version: [^\"\\\\]*? )[0-9][0-9A-Za-z.+-]*(\\\\n\")/\${1}$V\${2}/" "$POT"
