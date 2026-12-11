@@ -50,7 +50,7 @@ if [ "$(mm "$TESTED")" != "$LIVE" ]; then
 	fail=1
 fi
 if [ "$SITE" != "not checked" ] && [ "$(mm "$SITE")" != "$LIVE" ]; then
-	echo "The wp-env tests site runs WordPress $SITE, but $LIVE is live. Update it: npx wp-env start --update (then wp core update-db in cli and tests-cli if asked), and test again." >&2
+	echo "The wp-env tests site runs WordPress $SITE, but $LIVE is live. Update it: npx wp-env start --update (then wp core update-db in cli and tests-cli if asked), and test again. Don't use wp core update inside the container: wp-env's core cache is a git checkout, and the next start then fails with 'local changes would be overwritten by checkout' (see the boilerplate CLAUDE.md)." >&2
 	fail=1
 fi
 if [ -n "$SUITE" ] && [ "$READ_ONLY" = 0 ] && [ "$(mm "$SUITE")" != "$LIVE" ]; then

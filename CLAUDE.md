@@ -285,6 +285,16 @@ resets core tables only, so clear plugin tables in `set_up` if tests depend on t
 
 Either naming convention is picked up: `tests/test-foo.php` or `tests/**/FooTest.php`.
 
+**`wp-env start` fails with "Your local changes ... would be overwritten by checkout".** WordPress
+was updated in place (`wp core update` in a container), so wp-env's core cache
+(`<wp-env install-path>/WordPress`, a git checkout) holds release-package files on top of an older
+tag, and wp-env's checkout of the new tag is refused, leaving only mysql running. Don't force the
+checkout or `git checkout -- .`: that swaps the package for the git tree and can lose site files.
+Recover by pinning core in the gitignored `.wp-env.override.json` to the tag the cache is on
+(`"core": "WordPress/WordPress#<git -C <install-path>/WordPress describe --tags>"`); wp-env then
+checks out its own HEAD and the site comes up on the updated version unchanged. Update WordPress
+with `npx wp-env start --update` instead, as `check-wp-version.sh` says.
+
 **First `wp-env start` after a sync fails with EACCES.** Docker creates the newly mapped paths
 (`phpunit.xml.dist`, `tests`, `vendor`, `.htaccess`) as empty root-owned stubs in
 `~/wp-env/<hash>/WordPress` and `tests-WordPress`, then can't write to them. Delete those stubs
