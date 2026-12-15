@@ -40,7 +40,17 @@ if [ -f tests/phpunit-unit.xml.dist ]; then
     echo ""
 fi
 
-if ! $WP_ENV run tests-cli wp core version > /dev/null 2>&1; then
+# Licensed premium plugins from the local pro-plugins container, if this repo opts in
+# ("pro_plugins" in .tooling.json). Exit 10 means the plugin list changed: restart wp-env.
+PRO_STATUS=0
+if [ -x bin/pro-plugins.sh ]; then
+    bin/pro-plugins.sh || PRO_STATUS=$?
+    if [ $PRO_STATUS -ne 0 ] && [ $PRO_STATUS -ne 10 ]; then
+        exit $PRO_STATUS
+    fi
+fi
+
+if [ $PRO_STATUS -eq 10 ] || ! $WP_ENV run tests-cli wp core version > /dev/null 2>&1; then
     echo "Starting wp-env..."
     $WP_ENV start || exit 1
 fi

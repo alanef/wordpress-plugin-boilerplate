@@ -67,6 +67,13 @@ existing wp-env ports) and can be pinned in `.tooling.json` at the target root:
  "phpunit_exclude": ["helper-script.php"], "tag_prefix": "v", "youtrack_project": "KEY"}
 ```
 
+`pro_plugins` lists licensed premium plugins (`advanced-custom-fields-pro`, `gravityforms`) the
+tests should load instead of free ones. `bin/pro-plugins.sh` copies them from a local WordPress
+container that keeps them licensed and updated (`PRO_PLUGINS_CONTAINER`, default
+`pro-plugins-wordpress-1`) into gitignored `.pro-plugins/` and points `.wp-env.override.json` at
+them; `run-tests.sh` calls it. With no container (CI) nothing changes, so tests needing a premium
+plugin must skip without it. Release-only repos add `.pro-plugins/` to `.gitignore` and run it
+before `wp-env start` themselves.
 `tag_prefix` defaults to the style of the newest existing version tag (`v` if none).
 `free_tag_prefix` (two-tag Freemius only) is the free repo's own tag style; it defaults to
 `tag_prefix`. DEE tags `v6.7.2` in its dev repo but `6.7.2` in the free repo.
