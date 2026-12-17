@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A release-only sync keeps `run-tests.sh` and `tests/bootstrap.php` current when they carry the managed mark, as it already did for workflows. A plugin's own runner or bootstrap is still never touched. Locally Trades took the managed ones but, as an own-site plugin, never received the pro-plugins loader.
+
 ### Added
 
 - `bin/pro-plugins.sh`, rendered into every plugin (release-only too): opt in with `"pro_plugins": ["advanced-custom-fields-pro", "gravityforms"]` in `.tooling.json` and the tests use the licensed premium plugins instead of the free ones. They are copied from a local WordPress container that keeps them licensed and updated (`PRO_PLUGINS_CONTAINER`, default `pro-plugins-wordpress-1`) into a gitignored `.pro-plugins/`, and the gitignored `.wp-env.override.json` points wp-env at the copies, dropping free ACF when ACF Pro replaces it. No licence key passes through a plugin repo. Without the container, as in CI, nothing changes, so tests that need a premium plugin must skip when it is absent. `run-tests.sh` runs it before starting wp-env and restarts wp-env when the plugin list changes. `tests/bootstrap.php` loads ACF Pro and Gravity Forms before the plugin under test when they are present, since the PHPUnit install activates nothing. The copies are updated in place, because replacing the folders left a running wp-env looking at the deleted ones. Release-only repos keep their own `run-tests.sh` and `.gitignore`, so they add `.pro-plugins/` and run the script before `wp-env start` themselves.

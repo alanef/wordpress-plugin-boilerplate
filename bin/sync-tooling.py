@@ -387,7 +387,7 @@ def conditionals(text, v):
 
 MANAGED_MARK = "Managed by wordpress-plugin-boilerplate/tooling"
 RELEASE_ONLY_PIPELINES = ("freemius-two-tag", "own-site")
-RELEASE_ONLY_SKIPPED = (".github/workflows/*", "run-tests.sh", "phpunit.xml.dist", "tests/", "composer.json",
+RELEASE_ONLY_SKIPPED = (".github/workflows/*", "run-tests.sh and tests/bootstrap.php (unless managed)", "phpunit.xml.dist", "tests/", "composer.json",
                         "package.json", ".wp-env.json (except the afterStart ACL hook)", ".gitignore", "<plugin>/.distignore", "phpcs*.xml",
                         "GitHub updater", "CLAUDE.md / README.md blocks")
 
@@ -507,6 +507,14 @@ def main():
             if os.path.exists(ck) and MANAGED_MARK in read(ck):
                 write(ck, R("workflows/" + wf))
                 log("release-only: synced managed .github/workflows/" + wf)
+        # Same rule for the test runner and bootstrap: a copy with the managed mark is kept
+        # current (LT's bootstrap missed the pro-plugins loader otherwise, 17 Dec 2026); a
+        # plugin's own is never touched.
+        for f, mode in (("run-tests.sh", 0o755), ("tests/bootstrap.php", None)):
+            fp = P(*f.split("/"))
+            if os.path.exists(fp) and MANAGED_MARK in read(fp):
+                write(fp, R(f), mode) if mode else write(fp, R(f))
+                log("release-only: synced managed " + f)
         sync_wp_env_hook(t)
         log("release-only: skipped " + ", ".join(RELEASE_ONLY_SKIPPED))
         print("Done (release-only).")
