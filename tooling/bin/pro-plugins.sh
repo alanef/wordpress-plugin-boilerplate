@@ -36,8 +36,16 @@ for s in "${SLUGS[@]}"; do
         echo "pro-plugins: $s is not installed in $C" >&2
         exit 1
     fi
-    rm -rf ".pro-plugins/$s"
-    mv ".pro-plugins/$s.new" ".pro-plugins/$s"
+    # Update in place: a running wp-env bind-mounts this directory, and replacing it would
+    # leave the containers looking at the deleted copy (an empty plugin folder).
+    mkdir -p ".pro-plugins/$s"
+    if command -v rsync >/dev/null; then
+        rsync -a --delete ".pro-plugins/$s.new/" ".pro-plugins/$s/"
+    else
+        find ".pro-plugins/$s" -mindepth 1 -delete
+        cp -a ".pro-plugins/$s.new/." ".pro-plugins/$s/"
+    fi
+    rm -rf ".pro-plugins/$s.new"
     v=$(grep -m1 -i '^[ *]*Version:' ".pro-plugins/$s"/*.php 2>/dev/null | sed 's/.*Version:[[:space:]]*//' | tr -d '\r' || true)
     echo "pro-plugins: $s ${v:-?}"
 done

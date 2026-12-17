@@ -46,6 +46,16 @@ function _fullworks_load_plugin_under_test() {
 	// Never let Action Scheduler (if bundled) fire its async HTTP queue runner during tests.
 	tests_add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' );
 
+	// Licensed premium plugins mounted by bin/pro-plugins.sh ("pro_plugins" in .tooling.json).
+	// The test install activates nothing, so any that are present are loaded here, before
+	// the plugin under test. Only bin/pro-plugins.sh puts them in the test site, so where it
+	// did not run (CI) nothing is loaded and tests that need them must skip.
+	foreach ( array( 'advanced-custom-fields-pro/acf.php', 'gravityforms/gravityforms.php' ) as $pro_plugin ) {
+		if ( file_exists( WP_PLUGIN_DIR . '/' . $pro_plugin ) ) {
+			require_once WP_PLUGIN_DIR . '/' . $pro_plugin;
+		}
+	}
+
 	require $plugin_file;
 
 	// Activation hooks do not fire in the test environment. Real activation runs in the
