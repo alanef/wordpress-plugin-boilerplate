@@ -114,7 +114,8 @@ commit. Run it after the release commit. `/tk-deploy live` then follows the rend
 
 Every template checks the same preconditions (`_preconditions.md`: level with origin, clean,
 `bump-version.sh --check`, tag absent both styles, evidence present and fresh, checks.yml
-green on HEAD), asks for explicit confirmation before tagging, stops at the first failure,
+green on HEAD, and, for a plugin with `tests/surfaces/surface-gate.sh`, a `SURFACES_PASSED.md`
+with PHP 7.x and 8.x passes on the release code), asks for explicit confirmation before tagging, stops at the first failure,
 never retries a tag push, and ends with the KB changelog (`update-changelog.sh`, only with
 `.env.wordpress`, `_changelog.md`) and YouTrack (`_youtrack.md`).
 

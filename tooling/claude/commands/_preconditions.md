@@ -44,6 +44,26 @@ All must hold, otherwise stop:
   (`git -C $P diff --quiet $C HEAD -- __PLUGIN_DIR__/ ':!__PLUGIN_DIR__/changelog.txt'`).
   Otherwise re-run `$P/scripts/release/run-tests-and-mark.sh $V`. If the marker shows
   PHPUnit `SKIPPED`, say so to the user when asking for confirmation.
+- **Surface gate** (Alan: every rendering surface, admin and anonymous, low and high PHP,
+  before any release). Applies when the plugin has a surface runner
+  (`$P/tests/surfaces/surface-gate.sh` exists); otherwise note "no surface runner" and go on.
+  `$P/.sdlc/releases/$V/SURFACES_PASSED.md` (written by `surface-gate.sh <conf> --release $V`)
+  must have a passing row on PHP 7.x and one on PHP 8.x, each from a commit that is an
+  ancestor of HEAD with only version strings changed in plugin code since (as for the alpha
+  sign-off, so a run on the alpha counts). This must print `7 8`:
+
+  ```bash
+  S=$P/.sdlc/releases/$V/SURFACES_PASSED.md
+  [ -f $S ] && awk -F' *\\| *' '/^\| [0-9]{4}-/{print $3, $4}' $S | while read c php; do
+    git -C $P merge-base --is-ancestor $c HEAD 2>/dev/null || continue
+    git -C $P diff -U0 $c HEAD -- __PLUGIN_DIR__/ ':!__PLUGIN_DIR__/changelog.txt' ':!__PLUGIN_DIR__/readme.txt' \
+      | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE "Version:|_VERSION|'version'|\"version\"" \
+      | grep -vE '^[+-]#: |^[+-]"POT-Creation-Date: ' | grep -q . || echo ${php%%.*}
+  done | sort -u | xargs
+  ```
+
+  Anything else: **stop**, say `NO SURFACE GATE PASS for $V` on its own line and which PHP is
+  missing, and re-run the gate on HEAD with `--release $V`. There is no override.
 - `$P/.sdlc/releases/$V/DEPENDENCY_AUDIT.md` exists (from `scripts/release/check-dependencies.sh`).
 - **KB changelog page.** If `$KB` is empty the plugin has no KB changelog page; note
   "no KB changelog page" and go on. If `$KB` is set, `$P/.env.wordpress` must exist and set
