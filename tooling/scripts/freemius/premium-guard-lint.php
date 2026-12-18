@@ -15,12 +15,17 @@
  * Put premium code inside a positive premium block or a __premium_only function or file, and
  * use the non-stripped can_use_premium_code() for an upsell condition.
  *
- * A negated guard inside a function whose own name ends in __premium_only is fine: Freemius
+ * It also flags a __premium_only call inside a compound condition
+ * (`if ( $a && $fs->is__premium_only() )`): Freemius strips only a condition that is the bare call,
+ * so a compound one ships in the free build. Split it into a positive premium block around the
+ * other test.
+ *
+ * A negated or compound guard inside a function whose own name ends in __premium_only is fine: Freemius
  * removes the whole function. Files with __premium_only in their path are skipped.
  *
  *   php premium-guard-lint.php <source root>
  *
- * Prints "negated-guard <file>:<line> <call>() in <function>" per finding; exits 1 if any.
+ * Prints "negated-guard|compound-guard <file>:<line> <call>() in <function>" per finding; exits 1 if any.
  */
 
 $root = rtrim( $argv[1] ?? '.', '/' );
@@ -39,6 +44,10 @@ foreach ( $it as $file ) {
 	$fstack  = array();
 	$depth   = 0;
 	$pending = null; // name of a function whose body brace has not opened yet.
+	// Brace depths of positive premium blocks (`if ( $fs->is__premium_only() ) {`): Freemius
+	// removes them whole, so nothing inside one can reach the free build.
+	$pstack     = array();
+	$pending_pb = false;
 	for ( $i = 0; $i < $n; $i++ ) {
 		$t = $tokens[ $i ];
 		if ( is_array( $t ) ) {
@@ -75,8 +84,42 @@ foreach ( $it as $file ) {
 					}
 					$cond[] = $c;
 				}
+				// A __premium_only call in a compound condition (`$a && $fs->is__premium_only()`):
+				// Freemius recognises only a condition that is the bare call, so a compound one is
+				// left in the free build, calling a method the free SDK does not have.
+				$cc       = count( $cond );
+				$premcall = null;
+				$compound = false;
+				$operand  = array( T_WHITESPACE, T_VARIABLE, T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_STRING, T_NS_SEPARATOR, T_CONSTANT_ENCAPSED_STRING, T_LNUMBER );
+				foreach ( array( 'T_NULLSAFE_OBJECT_OPERATOR', 'T_NAME_QUALIFIED', 'T_NAME_FULLY_QUALIFIED' ) as $tn ) {
+					if ( defined( $tn ) ) {
+						$operand[] = constant( $tn );
+					}
+				}
+				for ( $k = 0; $k < $cc; $k++ ) {
+					$c = $cond[ $k ];
+					if ( is_array( $c ) && T_STRING === $c[0] && substr( strtolower( $c[1] ), -14 ) === '__premium_only' ) {
+						$premcall = $premcall ?? $c[1];
+					}
+					if ( '(' === $c || ')' === $c || '!' === $c || ',' === $c ) {
+						continue;
+					}
+					if ( ! is_array( $c ) || ! in_array( $c[0], $operand, true ) ) {
+						$compound = true;
+					}
+				}
+				$negated = in_array( '!', $cond, true );
+				if ( null !== $premcall && ! $compound && ! $negated ) {
+					$pending_pb = true;
+				}
+				if ( null !== $premcall && $compound && ! $pstack ) {
+					$fn = $fstack ? end( $fstack )[0] : '(file scope)';
+					if ( substr( strtolower( $fn ), -14 ) !== '__premium_only' ) {
+						printf( "compound-guard %s:%d %s() in %s\n", substr( $path, strlen( $root ) + 1 ), $t[2], $premcall, $fn );
+						$found++;
+					}
+				}
 				// A '!' whose operand is a call ending __premium_only.
-				$cc = count( $cond );
 				for ( $k = 0; $k < $cc; $k++ ) {
 					if ( '!' !== $cond[ $k ] ) {
 						continue;
@@ -88,7 +131,7 @@ foreach ( $it as $file ) {
 						}
 						if ( is_array( $c ) && T_STRING === $c[0] && substr( strtolower( $c[1] ), -14 ) === '__premium_only' ) {
 							$fn = $fstack ? end( $fstack )[0] : '(file scope)';
-							if ( substr( strtolower( $fn ), -14 ) !== '__premium_only' ) {
+							if ( substr( strtolower( $fn ), -14 ) !== '__premium_only' && ! $pstack ) {
 								printf( "negated-guard %s:%d %s() in %s\n", substr( $path, strlen( $root ) + 1 ), $t[2], $c[1], $fn );
 								$found++;
 							}
@@ -112,6 +155,10 @@ foreach ( $it as $file ) {
 		}
 		if ( '{' === $t ) {
 			$depth++;
+			if ( $pending_pb ) {
+				$pstack[]   = $depth;
+				$pending_pb = false;
+			}
 			if ( null !== $pending ) {
 				$fstack[] = array( $pending, $depth );
 				$pending  = null;
@@ -119,6 +166,9 @@ foreach ( $it as $file ) {
 		} elseif ( '}' === $t ) {
 			if ( $fstack && end( $fstack )[1] === $depth ) {
 				array_pop( $fstack );
+			}
+			if ( $pstack && end( $pstack ) === $depth ) {
+				array_pop( $pstack );
 			}
 			$depth--;
 		} elseif ( ';' === $t && null !== $pending ) {
