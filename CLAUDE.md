@@ -75,6 +75,11 @@ them; `run-tests.sh` calls it. With no container (CI) nothing changes, so tests 
 plugin must skip without it. Release-only repos add `.pro-plugins/` to `.gitignore` and run it
 before `wp-env start` themselves.
 
+`bin/browser-gate.sh <command>` (rendered into every plugin, release-only too) is the required
+wrapper for any heavy browser job on a shared host: one job at a time across all repos (shared
+flock), waits while load is high, low CPU/I/O priority, `BROWSER_GATE_WORKERS` (1, max 2) for
+the job's worker count. Reuse one browser across pages; never launch one per page.
+
 `tag_prefix` defaults to the style of the newest existing version tag (`v` if none).
 `free_tag_prefix` (two-tag Freemius only) is the free repo's own tag style; it defaults to
 `tag_prefix`. DEE tags `v6.7.2` in its dev repo but `6.7.2` in the free repo.

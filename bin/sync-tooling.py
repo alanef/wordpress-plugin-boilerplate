@@ -438,6 +438,7 @@ def sync_release(t, v, release_only=False):
 
 ACL_HOOK = "bin/wp-env-rootless-acl.sh"
 PRO_PLUGINS = "bin/pro-plugins.sh"
+BROWSER_GATE = "bin/browser-gate.sh"
 
 
 def sync_wp_env_hook(t, env=None):
@@ -449,6 +450,7 @@ def sync_wp_env_hook(t, env=None):
     updated in place; otherwise only the lifecycleScripts key of the file is changed."""
     write(os.path.join(t, ACL_HOOK), read(os.path.join(TOOLING, ACL_HOOK)), 0o755)
     write(os.path.join(t, PRO_PLUGINS), read(os.path.join(TOOLING, PRO_PLUGINS)), 0o755)
+    write(os.path.join(t, BROWSER_GATE), read(os.path.join(TOOLING, BROWSER_GATE)), 0o755)
     path = os.path.join(t, ".wp-env.json")
     own = env is None
     if own:
