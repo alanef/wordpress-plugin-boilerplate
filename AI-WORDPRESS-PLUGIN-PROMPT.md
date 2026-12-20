@@ -560,6 +560,18 @@ function handle_ajax_request() {
 }
 ```
 
+### 16. Logging and Stored Data
+
+- Never log routine failures unconditionally. A remote API error, a failed lookup or a retry
+  is logged only when the site has turned on the plugin's own debug setting (or `WP_DEBUG_LOG`
+  for genuine programming errors). Otherwise one flaky upstream fills `debug.log` or a log table
+  on every page load of every customer site.
+- Any log the plugin keeps is capped (by age or row count) and cleared on uninstall.
+- Never write logs, exports or data dumps to a web-served path (the plugin folder, the uploads
+  root). If a file is unavoidable, put it in a non-guessable subfolder with deny rules and
+  delete it when done. Prefer the database.
+- Never log secrets, tokens, full request bodies or visitors' personal data.
+
 ## Final Checklist
 
 Before submission, ensure:
