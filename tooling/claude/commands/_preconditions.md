@@ -33,8 +33,11 @@ All must hold, otherwise stop:
   `GIT_TERMINAL_PROMPT=0 git -C $P ls-remote --tags origin "refs/tags/$V" "refs/tags/v$V"` are empty.
 - Tested on the live WordPress (Alan, 8 Dec 2026): `$P/scripts/release/check-wp-version.sh --readme-only`
   exits 0 (readme `Tested up to` = the live major.minor), and `TESTS_PASSED.md` has a
-  `| WordPress version | tests site X; live X; ...` row whose tests site is the live version
-  (or `not checked` when PHPUnit was SKIPPED: CI's fresh wp-env installs the live release).
+  `| WordPress version | tests site X; live X; ...` row whose tests site is the live version.
+  `tests site not checked` is accepted only when PHPUnit was SKIPPED (CI's fresh wp-env installs
+  the live release), or when the same row's `integration suite` is the live major.minor: an
+  install-wp-tests.sh suite loads its own WordPress copy, so that value is the version the tests
+  actually ran on, even with wp-env stopped.
   A plugin with its own marker script must add that row by calling `check-wp-version.sh`.
 - `$P/.sdlc/releases/$V/RELEASE_NOTES.md` exists (from `/tk-release $V`).
 - `$P/.sdlc/releases/$V/TESTS_PASSED.md` exists, and its commit
