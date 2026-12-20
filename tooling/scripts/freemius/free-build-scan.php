@@ -15,7 +15,8 @@
  *                 condition. Freemius removes the blocks these guard; one left behind means the
  *                 stripper did not recognise the condition (often a compound one), so the premium
  *                 branch shipped. WARN when the call is not a condition (it runs, returns false).
- *   dangling-call ERROR a call to a __premium_only function or method that the free build, the
+ *   dangling-call ERROR a call to a __premium_only function or method (or a callback naming one in
+ *                 a string, e.g. array( $this, 'x__premium_only' )) that the free build, the
  *                 Freemius SDK included, no longer defines. Fatal the moment that line runs.
  *   only-premium  ERROR (with the premium dir) a function or class defined only in the plugin's
  *                 premium code is used by the free build. Also fatal when it runs.
@@ -83,6 +84,18 @@ function scan( $dir ) {
 			$t = $code[ $i ];
 			// PHP 8 tokenises Ns\Name and \Ns\Name as one name token; compare on the last segment,
 			// which is what a definition (always a bare T_STRING) is keyed on.
+			// A callback named by a string ('x__premium_only', 'Class::x__premium_only', as in
+			// add_action( 'init', array( $this, 'x__premium_only' ) )) is a use too: the hook fires
+			// it at runtime, and it fatals when Freemius has stripped the method. Only a string that
+			// is wholly a name counts, so messages that mention a name are not reported.
+			if ( ! $is_sdk && is_array( $t ) && T_CONSTANT_ENCAPSED_STRING === $t[0] ) {
+				$s = trim( $t[1], '\'"' );
+				if ( false !== stripos( $s, '__premium_only' ) && preg_match( '/^\\\\?[A-Za-z_][A-Za-z0-9_\\\\]*(::[A-Za-z_][A-Za-z0-9_]*)?$/', $s ) ) {
+					$name    = last_segment( false !== strpos( $s, '::' ) ? substr( $s, strpos( $s, '::' ) + 2 ) : $s );
+					$calls[] = array( $name, $rel, $t[2], 'callback', false );
+				}
+				continue;
+			}
 			if ( is_array( $t ) && T_STRING !== $t[0] && in_array( $t[0], name_tokens(), true ) ) {
 				$t = array( T_STRING, last_segment( $t[1] ), $t[2] );
 			}
@@ -187,7 +200,8 @@ foreach ( $fcalls as $c ) {
 			$warns[] = "guard-left {$file}:{$line} {$name}() is still in the free build outside an if (it runs and returns false; use can_use_premium_code() if that is intended)";
 		}
 	} elseif ( false !== strpos( $lc, '__premium_only' ) && ! isset( $fdefs[ $lc ] ) && ! isset( $sdk[ $lc ] ) && ! isset( $guarded[ $lc ] ) ) {
-		$errors[] = "dangling-call {$file}:{$line} {$name}() is called but not defined in the free build (fatal when this line runs)";
+		$how      = 'callback' === $kind ? 'is named as a callback' : 'is called';
+		$errors[] = "dangling-call {$file}:{$line} {$name}() {$how} but not defined in the free build (fatal when this line runs)";
 	}
 }
 
