@@ -31,11 +31,13 @@ All must hold, otherwise stop:
 - Tag absent locally and on origin, in either style (release.yml fires on both):
   `git -C $P tag -l "$V" "v$V"` and
   `GIT_TERMINAL_PROMPT=0 git -C $P ls-remote --tags origin "refs/tags/$V" "refs/tags/v$V"` are empty.
-- Tested on the live WordPress (Alan, 8 Dec 2026): `$P/scripts/release/check-wp-version.sh --readme-only`
-  exits 0 (readme `Tested up to` = the live major.minor), and `TESTS_PASSED.md` has a
-  `| WordPress version | tests site X; live X; ...` row whose tests site is the live version.
+- Tested on the current WordPress release (Alan, 8 Dec 2026): `$P/scripts/release/check-wp-version.sh --readme-only`
+  exits 0 (readme `Tested up to` = its major.minor), and `TESTS_PASSED.md` has a
+  `| WordPress version | tests site X; current WordPress release X; ...` row whose tests site is
+  that release (older rows say `live X`, which means the same). It is WordPress's latest public
+  release, not the version on our own site: for an own-site plugin, read that from the site.
   `tests site not checked` is accepted only when PHPUnit was SKIPPED (CI's fresh wp-env installs
-  the live release), or when the same row's `integration suite` is the live major.minor: an
+  the current release), or when the same row's `integration suite` is the current major.minor: an
   install-wp-tests.sh suite loads its own WordPress copy, so that value is the version the tests
   actually ran on, even with wp-env stopped.
   A plugin with its own marker script must add that row by calling `check-wp-version.sh`.

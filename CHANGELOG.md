@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `check-wp-version.sh` writes `current WordPress release X` in the `TESTS_PASSED.md` row and its messages, where it said `live X`. The value is the latest public release from api.wordpress.org, but for an own-site plugin "live" read as the version on that site. `/tk-deploy live` still accepts older rows.
 - `/tk-deploy live` accepts a `TESTS_PASSED.md` WordPress row reading `tests site not checked` when the row's `integration suite` (the WordPress copy an install-wp-tests.sh suite loads) is the live version. Such a suite runs without wp-env, so that value is the version the tests ran on.
 - A release-only sync keeps `run-tests.sh` and `tests/bootstrap.php` current when they carry the managed mark, as it already did for workflows. A plugin's own runner or bootstrap is still never touched. Locally Trades took the managed ones but, as an own-site plugin, never received the pro-plugins loader.
 
