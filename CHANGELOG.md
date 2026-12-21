@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `bump-version.sh` stopped with exit 1 and no message on a plugin's first release, when the repo had no version tags: the earlier-release check's `grep` matched nothing, which ends the script under `set -euo pipefail`. A repo with no tags now goes ahead, and a repo with tags is checked as before.
+
 ### Changed
 
 - `check-wp-version.sh` writes `current WordPress release X` in the `TESTS_PASSED.md` row and its messages, where it said `live X`. The value is the latest public release from api.wordpress.org, but for an own-site plugin "live" read as the version on that site. `/tk-deploy live` still accepts older rows.
