@@ -16,11 +16,13 @@ set -euo pipefail
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 cd "$ROOT"
 grep -qs '"phpVersion"[[:space:]]*:[[:space:]]*"7.4"' .wp-env.override.json .wp-env.json \
-	|| { echo "Set \"phpVersion\": \"7.4\" in .wp-env.override.json first." >&2; exit 1; }
+	|| { echo "Add \"phpVersion\": \"7.4\" to .wp-env.override.json first. Edit the file, don't replace it: it may hold other settings (pro plugins, mappings)." >&2; exit 1; }
 
 # Let wp-env generate the files; on 7.4 its build fails at apt, which is expected here.
 npx --no-install wp-env start >/dev/null 2>&1 || true
-P="$(npx --no-install wp-env install-path 2>/dev/null | tail -1)"
+# Newer wp-env has no install-path subcommand (it prints nothing); its status output carries the path.
+P="$(npx --no-install wp-env status 2>/dev/null | sed -n 's/^ *- install path: //p' | tail -1)"
+[ -d "$P" ] || P="$(npx --no-install wp-env install-path 2>/dev/null | tail -1)"
 [ -d "$P" ] || { echo "wp-env install path not found." >&2; exit 1; }
 
 FIX='RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; do [ -f "$f" ] \&\& sed -i -e "s|deb.debian.org/debian-security|archive.debian.org/debian-security|g" -e "s|security.debian.org/debian-security|archive.debian.org/debian-security|g" -e "s|deb.debian.org/debian|archive.debian.org/debian|g" -e "/bullseye-updates/d" "$f"; done; true'
@@ -35,6 +37,7 @@ $FIX
 }" "$P/$f"
 done
 
-(cd "$P" && docker compose build >/dev/null && docker compose up -d >/dev/null)
+# One retry on up: after the failed first start, a one-off port clash on a database container can occur.
+(cd "$P" && docker compose build >/dev/null && { docker compose up -d >/dev/null 2>&1 || { sleep 3; docker compose up -d >/dev/null; }; })
 v=$(npx --no-install wp-env run tests-cli php -r 'echo PHP_VERSION;' 2>/dev/null | tail -1)
 case "$v" in 7.4.*) echo "wp-env up on PHP $v" ;; *) echo "wp-env came up on PHP '$v', not 7.4." >&2; exit 1 ;; esac

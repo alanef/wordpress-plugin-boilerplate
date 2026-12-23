@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `bump-version.sh` stopped with exit 1 and no message on a plugin's first release, when the repo had no version tags: the earlier-release check's `grep` matched nothing, which ends the script under `set -euo pipefail`. A repo with no tags now goes ahead, and a repo with tags is checked as before.
 - `wp-env-php74.sh` skipped every Dockerfile, so the PHP 7.4 build failed at `apt-get` (exit 100). It treated any mention of `archive.debian.org` as "already patched", and wp-env's own generated lines now mention it too. The script now skips only files carrying its own fix. Earlier runs passed only because the image layers were cached.
+- `wp-env-php74.sh` stopped with "wp-env install path not found" on wp-env 11.9, which has no `install-path` subcommand. It now reads the path from `wp-env status`, falling back to `install-path` on older versions. `docker compose up` gets one retry, because the failed first start can leave a one-off port clash. The PHP-version message now says to add the key to `.wp-env.override.json`, not set it, because that file may hold other generated settings.
 
 ### Changed
 
