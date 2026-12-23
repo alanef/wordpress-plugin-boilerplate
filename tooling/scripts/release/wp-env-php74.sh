@@ -26,7 +26,9 @@ P="$(npx --no-install wp-env install-path 2>/dev/null | tail -1)"
 FIX='RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; do [ -f "$f" ] \&\& sed -i -e "s|deb.debian.org/debian-security|archive.debian.org/debian-security|g" -e "s|security.debian.org/debian-security|archive.debian.org/debian-security|g" -e "s|deb.debian.org/debian|archive.debian.org/debian|g" -e "/bullseye-updates/d" "$f"; done; true'
 for f in WordPress.Dockerfile Tests-WordPress.Dockerfile CLI.Dockerfile Tests-CLI.Dockerfile; do
 	[ -f "$P/$f" ] || continue
-	grep -q 'archive.debian.org' "$P/$f" && continue
+	# Skip only files this script already patched. wp-env's own generated lines can mention
+	# archive.debian.org too, so that is not a safe marker.
+	grep -qF '/bullseye-updates/d' "$P/$f" && continue
 	# Right after the first FROM, before any apt-get.
 	sed -i "0,/^FROM /{/^FROM /a\\
 $FIX
