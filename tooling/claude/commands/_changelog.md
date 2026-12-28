@@ -4,7 +4,8 @@
 project root (gitignored: site, credentials, `WP_POST_ID`, `CHANGELOG_FILE`) and publishes
 `__PLUGIN_DIR__/changelog.txt` to the KB page `$KB`.
 
-- `$KB` empty: no KB changelog page. Note "no KB changelog page" and go on; nothing to warn.
+- `$KB` empty: no KB changelog page. Note "no KB changelog page" and go on. If the plugin is on
+  wordpress.org, repeat in the final report that it still needs one.
 - `$KB` set and `.env.wordpress` complete (as checked in the preconditions):
 
   ```bash

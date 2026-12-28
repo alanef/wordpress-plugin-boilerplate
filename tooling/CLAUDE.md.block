@@ -34,8 +34,8 @@ composer run build                # zipped/__PLUGIN_DIR__-free.zip via wp dist-a
 ## Changelog and versions
 
 One changelog: `__PLUGIN_DIR__/changelog.txt`, wp.org style, shipped in the zip and published
-to the KB by `update-changelog.sh` where `.env.wordpress` exists. `readme.txt` may link to it
-or repeat recent entries, but is not the source. Every user-visible change adds a typed bullet
+to the KB by `update-changelog.sh` where `.env.wordpress` exists. A plugin on wordpress.org has a
+KB changelog article, and `readme.txt`'s `== Changelog ==` only links to it, with no entries. Every user-visible change adds a typed bullet
 under `= Unreleased =` at the top, in the same commit:
 
 ```

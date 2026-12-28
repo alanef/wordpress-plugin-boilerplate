@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A plugin published on wordpress.org needs a knowledge base with at least a changelog article, and its `readme.txt` links to that article instead of carrying the changelog. `/tk-deploy live` stops before tagging when the article or the link is missing, or the readme still holds version entries, unless the user accepts it for that release. Plugins not on wordpress.org are unaffected.
+
 ### Fixed
 
 - `bump-version.sh` stopped with exit 1 and no message on a plugin's first release, when the repo had no version tags: the earlier-release check's `grep` matched nothing, which ends the script under `set -euo pipefail`. A repo with no tags now goes ahead, and a repo with tags is checked as before.

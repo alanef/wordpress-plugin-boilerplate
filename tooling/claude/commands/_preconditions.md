@@ -70,8 +70,18 @@ All must hold, otherwise stop:
   Anything else: **stop**, say `NO SURFACE GATE PASS for $V` on its own line and which PHP is
   missing, and re-run the gate on HEAD with `--release $V`. There is no override.
 - `$P/.sdlc/releases/$V/DEPENDENCY_AUDIT.md` exists (from `scripts/release/check-dependencies.sh`).
-- **KB changelog page.** If `$KB` is empty the plugin has no KB changelog page; note
-  "no KB changelog page" and go on. If `$KB` is set, `$P/.env.wordpress` must exist and set
+- **KB changelog page.** Every plugin published on wordpress.org has a knowledge base with at
+  least a changelog article, and its `readme.txt` links to that article instead of carrying the
+  changelog (Alan, 28 Dec 2026). For such a plugin both must hold:
+  - `$KB` is not empty. If it is, **stop** and say `NO KB CHANGELOG PAGE` on its own line.
+  - the readme's `== Changelog ==` section holds the link and no version entries. This must
+    print nothing:
+    `awk 'tolower($0)~/^== *changelog *==/{f=1;next} /^==[^=]/{f=0} f && /^= *v?[0-9]/' $P/__PLUGIN_DIR__/readme.txt; grep -qF "$KB" $P/__PLUGIN_DIR__/readme.txt || echo "readme does not link to the KB changelog"`.
+    If it prints anything, **stop**.
+
+  Continue past either only on an explicit yes that accepts it for this release (an urgent fix,
+  say), and repeat it in the final report. For a plugin that is not on wordpress.org, an empty
+  `$KB` is only noted: "no KB changelog page". If `$KB` is set, `$P/.env.wordpress` must exist and set
   both `WP_POST_ID` and `CHANGELOG_FILE`:
   `grep -qE '^(export )?WP_POST_ID=.+' $P/.env.wordpress && grep -qE '^(export )?CHANGELOG_FILE=.+' $P/.env.wordpress`.
   If not, **stop** and tell the user, on its own line:

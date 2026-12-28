@@ -338,7 +338,8 @@ Each plugin has exactly one changelog, `<plugin-dir>/changelog.txt`, in wp.org s
 `= X.Y.Z =`, work in progress under `= Unreleased =` at the top, typed bullets (`* Added:`,
 `* Changed:`, `* Deprecated:`, `* Removed:`, `* Fixed:`, `* Security:`). It ships in the zip and
 is what `update-changelog.sh` publishes to the KB. No root `CHANGELOG.md` in plugin repos;
-`readme.txt`'s `== Changelog ==` may link to the KB page or repeat recent entries. This
+a plugin on wordpress.org has a knowledge base with at least a changelog article, and
+`readme.txt`'s `== Changelog ==` only links to it, with no entries (Alan, 28 Dec 2026). This
 repository's own `CHANGELOG.md` is the boilerplate project's history, not `plugin-name`'s.
 
 No public text may describe a vulnerability (Alan, 8 Nov 2026): a security fix is only
