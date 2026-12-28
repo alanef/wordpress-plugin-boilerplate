@@ -44,7 +44,6 @@ plugin**. Each plugin repository's `CLAUDE.md` links here. Two rules follow from
 | Target | Source | Sync behaviour |
 |---|---|---|
 | `.github/workflows/checks.yml`, `release.yml` | `tooling/workflows/` | overwritten; legacy `php.yml`, `plugincheck.yml`, `test-svn.yml`, `*.yml.example` removed |
-| `.github/workflows/tested-up-to.yml`, `scripts/release/update-tested-up-to.sh` | `tooling/workflows/`, `tooling/scripts/release/` | only with `Type: free` or `freemium`; overwritten. Run by hand to set "Tested up to" on WordPress.org without a release: test the released code first, change `readme.txt` in the repo too, and run it once without "publish" |
 | `run-tests.sh`, `phpunit.xml.dist` | `tooling/` | overwritten (`tests/phpunit.xml.dist` removed) |
 | `tests/bootstrap.php` | `tooling/tests/` | overwritten unless it is a custom bootstrap (then kept and reported) |
 | `tests/test-plugin-load.php` | `tooling/tests/` | added only when the repo has no tests |
