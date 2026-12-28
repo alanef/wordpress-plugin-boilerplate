@@ -525,6 +525,10 @@ def main():
     # Workflows.
     for f in ("checks.yml", "release.yml"):
         write(P(".github", "workflows", f), R("workflows/" + f))
+    # Only a plugin on WordPress.org has a readme there to update.
+    if v["RELEASE_TYPE"] in ("free", "freemium"):
+        write(P(".github", "workflows", "tested-up-to.yml"), R("workflows/tested-up-to.yml"))
+        write(P("scripts", "release", "update-tested-up-to.sh"), R("scripts/release/update-tested-up-to.sh"), 0o755)
     for f in LEGACY_WORKFLOWS + glob.glob(P(".github", "workflows", "*.yml.example")):
         p = f if os.path.isabs(f) else P(".github", "workflows", f)
         if os.path.exists(p):

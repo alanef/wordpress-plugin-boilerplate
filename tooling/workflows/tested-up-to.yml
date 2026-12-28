@@ -1,0 +1,50 @@
+# Managed by wordpress-plugin-boilerplate/tooling - fix there first, then run bin/sync-tooling.sh
+name: Update tested up to
+
+# Sets "Tested up to" on WordPress.org for the version already released there. No release, no
+# version bump: it changes that one readme line in trunk and in the stable tag.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'WordPress version the released plugin was tested on (X.Y)'
+        required: true
+        type: string
+      publish:
+        description: 'Send it to WordPress.org (off: only show what would change)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-readme
+  cancel-in-progress: false
+
+jobs:
+  tested-up-to:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Subversion
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q subversion
+
+      - name: Show the change
+        env:
+          SVN_SLUG: __SVN_SLUG__
+          WP_VERSION: ${{ inputs.version }}
+        run: bash scripts/release/update-tested-up-to.sh "$WP_VERSION"
+
+      - name: Send it to WordPress.org
+        if: inputs.publish
+        env:
+          SVN_SLUG: __SVN_SLUG__
+          WP_VERSION: ${{ inputs.version }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: bash scripts/release/update-tested-up-to.sh "$WP_VERSION" --commit
