@@ -12,7 +12,7 @@ Decide per issue whether it shipped plugin code: list the paths its commits in r
 and check whether any is inside `__PLUGIN_DIR__/`. Decide by path, never by commit subject:
 
 ```bash
-ID=<issue id>   # \b keeps QPP-6 from matching QPP-61
+ID=<issue id>   # \b keeps ABC-6 from matching ABC-61
 for c in $(git -C $P log --format=%H --grep="^$ID\b" -E $PREV..$TAG); do
   git -C $P diff-tree --no-commit-id --name-only -r $c
 done | grep -q '^__PLUGIN_DIR__/' && echo shipped || echo non-shipping

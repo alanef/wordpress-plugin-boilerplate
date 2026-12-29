@@ -3,7 +3,7 @@
 //
 // Browser half of smoke-free-build.sh. A PHP-clean page can still be broken: a script that
 // throws on load (a variable localized on a handle only the premium build registers) leaves a
-// block missing from the inserter with HTTP 200 and an empty debug.log (DEE 6.9.0-beta.4).
+// block missing from the inserter with HTTP 200 and an empty debug.log.
 //
 //   node smoke-browser.js <base url> <plugin dir> <paths file> [block name...]
 //
@@ -43,8 +43,8 @@ const bad = (m) => { console.log(`FAIL ${m}`); fail = 1; pageFailed = true; };
     page.on('response', (r) => { if (mine(r.url()) && r.status() >= 400) bad(`${where}: ${r.url()} returned ${r.status()}`); });
     page.on('requestfailed', (r) => { if (mine(r.url())) bad(`${where}: ${r.url()} failed: ${r.failure()?.errorText}`); });
 
-    // A slow CI runner is not a defect in the build: DEE 6.9.2-alpha.4, .9 and .10 timed out here or
-    // on networkidle with no plugin error, and each blocked a good build. So logging in gets a retry,
+    // A slow CI runner is not a defect in the build: it can time out here or on
+    // networkidle with no plugin error and block a good build. So logging in gets a retry,
     // and networkidle (which the editor's background requests can hold off) is only a best-effort
     // wait for late assets. A page that never reaches "load" still fails.
     const login = async () => {

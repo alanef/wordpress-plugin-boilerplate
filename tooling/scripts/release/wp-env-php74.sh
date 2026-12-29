@@ -4,7 +4,6 @@
 # Start this plugin's wp-env on PHP 7.4 for the lowest-PHP gate. wp-env's PHP 7.4 images are
 # Debian bullseye, whose security and updates suites left deb.debian.org, so its generated
 # Dockerfiles fail at apt-get (404). This points them at archive.debian.org and builds.
-# (Folded in from QPP's 6.1.1 gate/patch74.sh, 9 Dec 2026.)
 #
 #   scripts/release/wp-env-php74.sh        run from the plugin repo root, with
 #                                          .wp-env.override.json setting "phpVersion": "7.4"

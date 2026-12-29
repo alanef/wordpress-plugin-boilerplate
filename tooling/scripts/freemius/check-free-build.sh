@@ -82,8 +82,8 @@ if [ -f "$ROOT/.freemius-free-denylist" ]; then
 fi
 
 # 6. Compiled JS. Freemius strips premium__only source files but not a bundle built from them, so
-#    a free entry point that imports premium__only code ships it inside build/ (DEE 6.10.1: the
-#    premium block editor filters, gated on plan flags, which is trialware under wp.org guideline 5).
+#    a free entry point that imports premium__only code ships it inside build/, which is
+#    trialware under wp.org guideline 5 even when it is gated on plan flags.
 #    Premium JS needs its own entry point, registered only from __premium_only PHP. Source lint:
 #    fail on any import of a premium__only path from a file that is not itself premium-only.
 imp=$(cd "$ROOT" && grep -rnE --include='*.js' --include='*.jsx' --include='*.ts' --include='*.tsx' \
@@ -98,7 +98,7 @@ fi
 
 # 7. Negated premium guards in the PHP source. For `if ( ! x__premium_only() ) { return; }`
 #    Freemius drops the condition and keeps the code after it, so premium code ships in the free
-#    build with nothing left in the zip to show it (QPP 6.0.7). Allowed only inside a function
+#    build with nothing left in the zip to show it. Allowed only inside a function
 #    that is itself __premium_only. See premium-guard-lint.php.
 neg=$(php "$HERE/premium-guard-lint.php" "$ROOT/$DIR"); rc=$?
 if [ "$rc" = 0 ]; then

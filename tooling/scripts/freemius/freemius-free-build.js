@@ -4,7 +4,7 @@
 // Uploads a development (alpha) build to Freemius and downloads the free zip Freemius makes
 // from it, so the free build can be checked before it is ever released. Freemius keeps the
 // upload as a pending version: nobody is offered it until someone releases it in the
-// dashboard, so a development upload is safe (Alan, 2026-10-29).
+// dashboard, so a development upload is safe.
 //
 // Only prerelease versions (X.Y.Z-alpha.N and the like) are accepted. A release version is
 // uploaded by release.yml, never by a check, so a check can never stand in for a release.
@@ -58,7 +58,7 @@ const developer = new Freemius('developer', devId, publicKey, secretKey, false);
 const out = (k, v) => process.env.GITHUB_OUTPUT && fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
 
 // The SDK never calls back on a non-2xx response: it logs "Error:Stats Code:..." and returns,
-// so the process would exit 0 with no free zip (seen on DEE run 41614601044, a 400
+// so the process would exit 0 with no free zip (for example on a 400
 // "Product version ... already exists"). Fail unless the download finished.
 let finished = false;
 process.on('exit', (code) => {

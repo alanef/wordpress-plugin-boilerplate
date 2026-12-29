@@ -9,8 +9,8 @@
  *
  * Freemius strips a positive `if ( x__premium_only() ) { ... }` block from the free build, but for
  * a negated one it drops only the condition and keeps everything after it, so the premium code
- * below ships in the free build with no marker left for the free zip scan to find (QPP 6.0.7:
- * the IPN listener, coupons, recurring and more; trialware under wp.org guideline 5).
+ * below ships in the free build with no marker left for the free zip scan to find
+ * (trialware under wp.org guideline 5).
  *
  * Put premium code inside a positive premium block or a __premium_only function or file, and
  * use the non-stripped can_use_premium_code() for an upsell condition.

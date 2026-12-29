@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Managed by wordpress-plugin-boilerplate/tooling - fix there first, then run bin/sync-tooling.sh
 #
-# Every release is tested on the WordPress customers run (Alan, 8 Dec 2026: "Test to WP 7.2
-# as that is live"). wp-env with no "core" pin keeps the WordPress it first installed, so an
-# old test site passes quietly (QPP's suite was on 7.1.5 with 7.2 live, and failed on 7.2).
+# Every release is tested on the WordPress that customers run. wp-env with no "core" pin
+# keeps the WordPress it first installed, so an old test site passes quietly while the suite would fail on the current release.
 #
 #   scripts/release/check-wp-version.sh          readme "Tested up to" and, when wp-env is
 #                                                running, its tests site must equal the current

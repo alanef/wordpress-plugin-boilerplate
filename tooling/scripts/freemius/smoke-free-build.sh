@@ -93,8 +93,8 @@ visit "/wp-admin/"
 visit "/wp-admin/plugins.php"
 # Every menu screen added with a ?page= slug, wherever its parent is (admin.php, options-general.php,
 # edit.php...). Twice: as a fresh install first sees it, then after "Skip" on the Freemius opt-in,
-# because Freemius trims the plugin's menu until the user chooses (QPP's top-level screen only
-# appears after it).
+# because Freemius trims the plugin's menu until the user chooses (some
+# top-level screens only appear after it).
 sweep() {
 	for href in $(curl -s -b "$jar" "$URL/wp-admin/" | grep -oP 'href="\K[^"]*[?&](amp;)?page=[^"]*' | sed 's/&amp;/\&/g' | sort -u); do
 		case "$href" in http*) href="/${href#*://*/}" ;; /*) ;; *) href="/wp-admin/$href" ;; esac
